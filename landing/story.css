@@ -542,7 +542,7 @@
 .story-page .route-directions span+span{margin-top:5px}
 /* The desktop visitor reaches the front of the cabinet; mobile has its own layout. */
 @media (min-width:901px) and (min-height:501px){
- .story-page .cabinet-visual .visitor-puppet{left:calc(20% + var(--arrival, 0) * 12%)}
+ .story-page .cabinet-visual .visitor-puppet{left:calc(30% + var(--arrival, 0) * 2%);bottom:2%}
 }
 /* Match the supplied Etsy lockup: suffix seated on the wordmark baseline. */
 .etsy-shop-suffix{font-size:16px;line-height:1;transform:translateY(3px)}
