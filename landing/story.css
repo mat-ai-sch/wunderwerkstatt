@@ -549,3 +549,9 @@
 
 /* Distinct route paragraphs on desktop. */
 @media (min-width:901px){.story-page .route-directions span+span{margin-top:14px}}
+
+/* Align the visible icon contours while preserving their touch targets. */
+.story-page .navigation a[aria-label="Kontaktformular öffnen"] svg{transform:scaleY(1.4)}
+.story-page .navigation a[aria-label="Startseite"] svg{transform:scaleY(1.12)}
+@media (min-width:701px){.story-page .navigation a[aria-label="Startseite"] svg{transform:translate(9px,-0.65px) scaleY(1.12)}}
+@media (max-width:560px){.story-page .navigation a[aria-label="Startseite"] svg{transform:translateX(4px) scaleY(1.12)}}
