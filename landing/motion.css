@@ -1,0 +1,8 @@
+/* Lenis (MIT, darkroom.engineering) – Grundregeln */
+html.lenis,html.lenis body{height:auto}
+.lenis:not(.lenis-autoToggle).lenis-stopped{overflow:clip}
+.lenis [data-lenis-prevent],.lenis [data-lenis-prevent-wheel],.lenis [data-lenis-prevent-touch]{overscroll-behavior:contain}
+/* Lenis übernimmt das weiche Scrollen; das native smooth würde dagegen arbeiten. */
+html.lenis,html.lenis.lenis-smooth,html.ww-smooth{scroll-behavior:auto!important}
+/* GSAP übernimmt den Auftritt der Abschnitte. */
+html.ww-gsap .story-page .stage-panel{animation:none}
