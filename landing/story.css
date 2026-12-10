@@ -464,6 +464,7 @@
  .story-page .stage.is-mobile-text [data-panel="6"] h2{grid-area:title;margin:0;align-self:start}
  .story-page .stage.is-mobile-text [data-panel="6"]>p:nth-of-type(2){grid-area:main;margin:0;align-self:end}
  .story-page .stage.is-mobile-text [data-panel="6"]>p.small-copy{grid-area:note;margin:0;align-self:start}
+ .story-page .stage.is-mobile-text [data-panel="6"]>.pay-options{grid-column:2;grid-row:1 / -1;align-self:center}
 }
 
 /* Equal optical whitespace around the header icons while retaining touch targets. */
@@ -720,7 +721,7 @@ html.story-js .story-page .journey-step[data-step="4"]{height:190svh}
 html .story-page .mobile-full-logo img{margin-block:calc(min(150vw,620px) * -.085)}
 @media (max-width:900px){html .story-page .contact-section{padding-bottom:28px}}
 /* Bezahlen auf kleinen Querformaten: Überschrift links, beide Wege rechts. */
-@media (orientation:landscape) and (max-height:500px) and (max-width:1100px){
+@media (orientation:landscape) and (max-height:500px) and (max-width:1180px){
  html .story-page #bezahlen{display:grid;grid-template-columns:minmax(0,.75fr) minmax(0,1.25fr);grid-template-rows:auto 1fr;column-gap:clamp(16px,4vw,40px);align-content:center;width:min(100%,900px)}
  html .story-page #bezahlen .stage-kicker{grid-column:1;grid-row:1;align-self:end}
  html .story-page #bezahlen h2{grid-column:1;grid-row:2;align-self:start}
@@ -753,3 +754,4 @@ html .story-page .mobile-full-logo img{margin-block:calc(min(150vw,620px) * -.08
  html .story-page .pay-icon{display:none}
  html .story-page #bezahlen{grid-template-columns:minmax(0,.6fr) minmax(0,1.4fr)}
 }
+@media (orientation:landscape) and (max-height:500px) and (min-width:901px) and (max-width:1180px){html .story-page #bezahlen{width:min(100%,62vw,720px)}}

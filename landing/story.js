@@ -262,6 +262,8 @@
     if (event.target.closest?.('input, textarea, select, [contenteditable], dialog, .menu, button')) return;
     const keys = {PageDown: 1, ArrowDown: 1, ' ': event.shiftKey ? -1 : 1, PageUp: -1, ArrowUp: -1};
     if (!(event.key in keys)) return;
+    // Inside the contact form the keyboard scrolls natively, line by line.
+    if (freeScroll(keys[event.key])) { freeActive = true; return; }
     event.preventDefault();
     page(keys[event.key]);
   });
