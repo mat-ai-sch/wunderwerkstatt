@@ -510,3 +510,20 @@
  .story-page .route-directions span+span{margin-top:5px}
  .story-page .cabinet-copy p:not(.stage-kicker){line-height:1.55}
 }
+
+/* Keep the image scale stable as mobile browser controls expand or collapse. */
+@media (max-width:900px) and (orientation:portrait){
+ .story-page .stage.is-intro .stage-photo{background-size:auto calc(100svh - var(--header-size));background-position:53% top;background-repeat:no-repeat}
+}
+/* The sticky element keeps its real box; the step track starts behind it. */
+@media (max-width:900px){
+ .story-page .journey-sticky{margin-bottom:0}
+ .story-page .journey-steps{margin-top:calc(-1 * (100vh - var(--header-size)))}
+ @supports (height:100dvh){.story-page .journey-steps{margin-top:calc(-1 * (100dvh - var(--header-size)))}}
+}
+@media (max-width:900px) and (orientation:portrait) and (min-height:701px){
+ .story-page .stage.is-visit .stage-text>p:not(.stage-kicker){line-height:1.88}
+ .story-page .stage.is-visit .stage-text>p:nth-of-type(3){margin-top:clamp(23px,3.2svh,32px)}
+ .story-page .stage.is-visit .stage-text>p:nth-of-type(4){margin-top:clamp(16px,2.4svh,22px)}
+}
+.story-page .walk-graphic .walker-puppet{left:14.474%;top:81.957%}
