@@ -74,7 +74,8 @@
       if (started || !canvas || !ctx) return;
       started = true;
       // Two renderings of the same scene, each framed like the original 3D view at that size.
-      const base = `/landing/assets/schrank-sequenz/${(box.clientWidth || 520) < 400 ? 'klein' : 'gross'}/`;
+      // Same breakpoint as the still image's <picture> source (the box is hidden while preloading).
+      const base = `/landing/assets/schrank-sequenz/${matchMedia('(max-width:700px)').matches ? 'klein' : 'gross'}/`;
       let loaded = 0;
       // Closed and open frames first, then the motion in between.
       const order = [0, times.length - 1, ...times.map((_, i) => i).slice(1, -1)];
@@ -215,8 +216,14 @@
   let wheelLock = false, wheelQuiet = 0, wheelSum = 0;
   addEventListener('wheel', event => {
     if (event.ctrlKey || event.defaultPrevented || Math.abs(event.deltaX) > Math.abs(event.deltaY)) return;
-    const inner = event.target.closest?.('dialog, textarea, .menu');
-    if (inner && (inner.matches('dialog') || inner.scrollHeight > inner.clientHeight + 1)) return;
+    if (event.target.closest?.('dialog')) return;
+    // Let any inner scroller (clipped panel, textarea, menu) scroll first in that direction.
+    for (let el = event.target; el && el !== document.body && el !== root; el = el.parentElement) {
+      const overflow = getComputedStyle(el).overflowY;
+      if ((overflow === 'auto' || overflow === 'scroll') && el.scrollHeight > el.clientHeight + 1) {
+        if (event.deltaY > 0 ? el.scrollTop + el.clientHeight < el.scrollHeight - 1 : el.scrollTop > 0) return;
+      }
+    }
     event.preventDefault();
     clearTimeout(wheelQuiet);
     wheelQuiet = setTimeout(() => { wheelSum = 0; wheelLock = false; }, 220);
