@@ -1,0 +1,12 @@
+/* On desktop, anchor the copy to the projected right edge of the board. */
+@media (min-width: 701px) and (min-height: 501px) {
+  .scene[data-intro-aligned="true"] .intro {
+    left: clamp(16px, var(--intro-board-left), calc(91% - 220px));
+  }
+}
+
+@media (min-width: 701px) and (max-width: 900px) and (min-height: 501px) {
+  .scene[data-intro-aligned="true"] .intro {
+    left: clamp(16px, var(--intro-board-left), calc(92% - 220px));
+  }
+}

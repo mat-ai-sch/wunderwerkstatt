@@ -1,0 +1,37 @@
+/* A clearer, quiet cue in the existing brand colours. */
+.scroll-cue {
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.scroll-mark {
+  width: 20px;
+  height: 29px;
+  flex: none;
+  border: 2px solid currentColor;
+}
+
+@media (max-width: 360px) and (orientation: portrait) {
+  .scene-bottom .subtle {
+    bottom: 46px;
+  }
+}
+
+.scroll-mark i {
+  width: 3px;
+  height: 6px;
+  background: currentColor;
+}
+
+.scroll-cue > svg {
+  flex: none;
+  stroke-width: 2;
+}
+
+/* Touchscreens do not use a mouse; the animated chevron remains the cue. */
+@media (hover: none) and (pointer: coarse) {
+  .scroll-cue .scroll-mark {
+    display: none;
+  }
+}

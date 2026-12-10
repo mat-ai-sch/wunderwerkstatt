@@ -1,0 +1,136 @@
+/* Mobile controls: preserve the existing visual hierarchy while extending
+   the tappable product title to a comfortable touch target. */
+@media (max-width: 700px) and (orientation: portrait) {
+  #product-caption.has-product #active-product {
+    box-sizing: border-box;
+    min-height: 44px;
+    max-width: 100%;
+  }
+}
+
+/* The later header-icon stylesheet otherwise enlarges the original logo
+   beyond a short landscape header, cutting off its floral details. */
+@media (max-width: 700px) and (orientation: landscape) and (max-height: 500px) {
+  .header .brand img {
+    width: min(82px, calc(100vw - 258px));
+    height: auto;
+    max-height: calc(var(--header) - 4px);
+    object-fit: contain;
+  }
+}
+
+@media (max-width: 900px) and (orientation: landscape) and (max-height: 500px) {
+  #product-caption.has-product #active-product {
+    box-sizing: border-box;
+    min-height: 44px;
+    max-width: 100%;
+  }
+}
+
+/* The greeting and the winter illustration share the stage, but each has
+   its own reading space. Feather only the illustration at the copy edge:
+   the page ground remains continuous even while the camera moves. */
+html[data-winter-study='true'] #stage .halo { display: none; }
+
+html[data-winter-study='true'] #scene {
+  --welcome-mask-angle: 90deg;
+  --welcome-feather: clamp(22px, 3.8vw, 65px);
+}
+
+html[data-winter-study='true'] #scene[data-reading] #stage {
+  mask-image: linear-gradient(var(--welcome-mask-angle),
+    #000 calc(var(--welcome-edge) - var(--welcome-feather)),
+    rgb(0 0 0 / var(--welcome-art-alpha)) var(--welcome-edge));
+}
+
+html[data-winter-study='true'] #intro {
+  inset: 47% 8.5% auto 59%;
+  max-width: 27rem;
+  transform: translateY(-50%);
+  text-align: left;
+  color: var(--ink);
+}
+
+html[data-winter-study='true'] #intro h2 {
+  margin: 0 0 .55em;
+  font-size: clamp(1.8rem, 3.1vw, 3.2rem);
+  line-height: 1.09;
+  letter-spacing: -.045em;
+}
+
+html[data-winter-study='true'] #intro p {
+  margin: 0;
+  max-width: 40ch;
+  font-size: clamp(.875rem, 1.15vw, 1.0625rem);
+  line-height: 1.55;
+  color: var(--ink);
+  text-wrap: pretty;
+}
+
+html[data-winter-study='true'] #intro p + p { margin-top: .65em; }
+
+@media (max-width: 900px) and (orientation: portrait) {
+  html[data-winter-study='true'] #scene {
+    --welcome-mask-angle: 180deg;
+    --welcome-feather: clamp(10px, 1.5svh, 18px);
+  }
+  html[data-winter-study='true'] #intro {
+    inset: auto max(18px, 6%) clamp(102px, 13svh, 138px);
+    max-width: none;
+    transform: none;
+    text-align: center;
+  }
+  html[data-winter-study='true'] #intro h2 {
+    margin-bottom: .42em;
+    font-size: clamp(1.375rem, 5.9vw, 2.125rem);
+    text-wrap: balance;
+  }
+  html[data-winter-study='true'] #intro h2 br { display: none; }
+  html[data-winter-study='true'] #intro p {
+    max-width: 42ch;
+    margin-inline: auto;
+    font-size: clamp(.84375rem, 3.5vw, 1rem);
+    line-height: 1.45;
+  }
+}
+
+/* The exterior fits across the phone. Use its compact height on tall
+   devices to bring the welcome text closer while keeping the footer clear. */
+@media (max-width: 600px) and (orientation: portrait) {
+  html[data-winter-study='true'] #intro {
+    bottom: clamp(102px, calc(46svh - 205px), 228px);
+  }
+}
+
+@media (min-width: 701px) and (max-width: 900px) and (orientation: portrait) {
+  html[data-winter-study='true'] .journey-status {
+    inset: auto 4.3% 22px auto;
+    height: 44px;
+    flex-direction: row;
+    gap: 9px;
+    color: var(--ink);
+  }
+  html[data-winter-study='true'] .journey-status > span:first-child { writing-mode: horizontal-tb; }
+  html[data-winter-study='true'] .journey-status .track { display: none; }
+}
+
+@media (orientation: landscape) and (max-height: 500px) {
+  html[data-winter-study='true'] #scene[data-reading] .journey-status {
+    top: 53%;
+    transform: translateY(-50%);
+    gap: 7px;
+  }
+  html[data-winter-study='true'] #scene[data-reading] .journey-status .track { height: 28px; }
+  html[data-winter-study='true'] #intro {
+    inset: 48% 9% auto 54%;
+  }
+  html[data-winter-study='true'] #intro h2 {
+    margin: 0 0 .4em;
+    font-size: clamp(1.25rem, 3.2vw, 1.6rem);
+  }
+  html[data-winter-study='true'] #intro h2 br { display: none; }
+  html[data-winter-study='true'] #intro p {
+    font-size: clamp(.78125rem, 1.8vw, .9375rem);
+    line-height: 1.43;
+  }
+}

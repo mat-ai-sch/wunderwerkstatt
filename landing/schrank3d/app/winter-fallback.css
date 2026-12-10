@@ -1,0 +1,30 @@
+/* Provisional particles are disabled pending the premium winter setting. */
+#scene.is-fallback #canvas::before { display: none !important; }
+/* Lightweight seasonal accents only if the 3D view is unavailable. */
+#scene.is-fallback #canvas::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  background:
+    radial-gradient(circle at 6% 14%,rgba(120,145,125,.62) 0 1px,rgba(163,182,162,.25) 2px,transparent 4px),
+    radial-gradient(circle at 14% 28%,rgba(128,150,130,.56) 0 1px,rgba(163,182,162,.22) 2px,transparent 4px),
+    radial-gradient(circle at 8% 48%,rgba(120,145,125,.62) 0 1px,rgba(163,182,162,.25) 2px,transparent 4px),
+    radial-gradient(circle at 4% 70%,rgba(178,137,75,.54) 0 1px,transparent 4px),
+    radial-gradient(circle at 15% 82%,rgba(120,145,125,.62) 0 1px,rgba(163,182,162,.25) 2px,transparent 4px),
+    radial-gradient(circle at 94% 18%,rgba(120,145,125,.58) 0 1px,rgba(163,182,162,.25) 2px,transparent 4px),
+    radial-gradient(circle at 87% 32%,rgba(120,145,125,.62) 0 1px,rgba(163,182,162,.25) 2px,transparent 4px),
+    radial-gradient(circle at 96% 48%,rgba(120,145,125,.56) 0 1px,rgba(163,182,162,.25) 2px,transparent 4px),
+    radial-gradient(circle at 89% 58%,rgba(178,137,75,.50) 0 1px,transparent 4px),
+    radial-gradient(circle at 95% 77%,rgba(120,145,125,.62) 0 1px,rgba(163,182,162,.25) 2px,transparent 4px);
+  transition: opacity .4s ease;
+  animation: winter-fallback-drift 5s ease-in-out infinite alternate;
+}
+#scene.is-fallback[data-phase='start'] #canvas::before,
+#scene.is-fallback[data-phase='intro'] #canvas::before,
+#scene.is-fallback[data-phase='closing'] #canvas::before,
+#scene.is-fallback[data-phase='end'] #canvas::before {opacity:1}
+@keyframes winter-fallback-drift {from{transform:translateY(-10px)}to{transform:translateY(10px)}}
+@media (prefers-reduced-motion:reduce){#scene.is-fallback #canvas::before{animation:none;transition:none}}
+html[data-reduced=true] #scene.is-fallback #canvas::before{animation:none;transition:none}

@@ -1,0 +1,147 @@
+/* Every layer uses the same aspect-fitted coordinate system as its original,
+   transparent cabinet photograph. Positions are registered to the actual feet
+   and board plinth, with the reference photograph's snow contact line at y=929. */
+#startup-winter,
+#fallback-winter {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  display: none;
+}
+html[data-winter-study='true'] #startup-winter:not([hidden]),
+html[data-winter-study='true'] #fallback-winter {
+  display: block;
+}
+#startup-winter { z-index: 1; container-type: size; }
+#startup-image { z-index: 2; }
+html[data-winter-study='true'] #stage:has(#startup-image:not([hidden])) :is(#canvas,#fallback) {
+  visibility: hidden;
+}
+#fallback-winter { container-type: size; }
+#fallback-winter-art { width: min(100cqw,100cqh); aspect-ratio: 1; }
+.winter-poster-art {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%,-50%);
+}
+#startup-winter-art {
+  width: min(100cqw,264.46281cqh);
+  aspect-ratio: 1280 / 484;
+  --nature-left: 18.74%;
+  --nature-top: -10.54%;
+  --nature-width: 62.48%;
+  --cabinet-center: 49.60%;
+  --cabinet-width: 16.65%;
+  --board-center: 67.34%;
+  --board-width: 7.38%;
+  --footline: 95.08%;
+}
+#fallback-winter-art {
+  --nature-left: -16.90%;
+  --nature-top: 1.21%;
+  --nature-width: 133.43%;
+  --cabinet-center: 49.13%;
+  --cabinet-width: 34.90%;
+  --board-center: 87.12%;
+  --board-width: 15.35%;
+  --footline: 86.50%;
+}
+.winter-poster-art .reference-nature {
+  position: absolute;
+  display: block;
+  left: var(--nature-left);
+  top: var(--nature-top);
+  width: var(--nature-width);
+  height: auto;
+  max-width: none;
+}
+.winter-poster-art .contact-shadow {
+  display: block;
+  position: absolute;
+  top: var(--footline);
+  transform: translate(-50%,-50%);
+  border-radius: 50%;
+  pointer-events: none;
+}
+.winter-poster-art .contact-shadow--cabinet {
+  left: var(--cabinet-center);
+  width: var(--cabinet-width);
+  height: 3.5%;
+  background: radial-gradient(ellipse closest-side, rgba(60,50,40,.69) 0% 42%,rgba(75,62,50,.47) 63%,rgba(90,75,62,.15) 82%,transparent 100%);
+}
+.winter-poster-art .contact-shadow--rail {
+  left: var(--cabinet-center);
+  top: calc(var(--footline) - .96%);
+  width: calc(var(--cabinet-width) * .92);
+  height: 3.15%;
+  border-radius: 15%;
+  background: linear-gradient(rgba(79,66,54,.42),rgba(60,51,41,.5) 54%,rgba(82,69,55,.16) 86%,transparent);
+  mask-image: linear-gradient(90deg,transparent,black 6% 94%,transparent);
+}
+.winter-poster-art .contact-shadow--board {
+  left: var(--board-center);
+  width: var(--board-width);
+  height: 2.1%;
+  background: radial-gradient(ellipse closest-side,rgba(65,54,44,.64) 0%,rgba(83,67,52,.46) 63%,transparent 100%);
+}
+/* Dense contact directly beneath each black foot and the long grey plinth.
+   The broad penumbra above extends into the original cabinet's open toe space. */
+.winter-poster-art .contact-shadow--cabinet::before,
+.winter-poster-art .contact-shadow--cabinet::after {
+  content: "";
+  position: absolute;
+  top: 44%;
+  left: 2%;
+  width: 12%;
+  height: 38%;
+  background: radial-gradient(ellipse closest-side,rgba(51,43,35,.72),rgba(66,54,44,.46) 46%,transparent);
+}
+.winter-poster-art .contact-shadow--cabinet::after { left: auto; right: 2%; }
+.winter-poster-art .contact-shadow--board::after {
+  content: "";
+  position: absolute;
+  inset: 42% 3% 19%;
+  border-radius: 45%;
+  background: linear-gradient(90deg,transparent,rgba(84,69,53,.48) 12% 87%,transparent);
+}
+/* Sparse glints stay inside the landscape and off the cabinet. */
+.winter-poster-art .winter-glints {
+  position: absolute;
+  left: var(--nature-left);
+  top: var(--nature-top);
+  width: var(--nature-width);
+  aspect-ratio: 1451 / 1084;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at 16.8% 58.4%,#fff4cf 0 1px,rgba(247,202,126,.6) 1.5px,transparent 4px),
+    radial-gradient(circle at 36.2% 58.8%,#fff4cf 0 1px,rgba(250,207,140,.55) 1.5px,transparent 3px),
+    radial-gradient(circle at 69.8% 66.5%,#fff4cf 0 1px,rgba(250,207,140,.55) 1.5px,transparent 4px);
+  animation: winter-poster-light 3.7s ease-in-out infinite alternate;
+}
+@keyframes winter-poster-light { from{opacity:.19} to{opacity:.9} }
+@media (max-width:900px) and (orientation:portrait) {
+  /* Measure the final text boundary as the camera leaves its first pose,
+     including before the greeting starts fading in. */
+  html[data-winter-study='true'] #intro[hidden] {
+    display: block !important;
+    visibility: hidden;
+    pointer-events: none;
+  }
+  #startup-winter-art {
+    width: min(100cqw,102.63158cqh);
+    aspect-ratio: 390 / 380;
+    --nature-left: -30.36%;
+    --nature-top: -.46%;
+    --nature-width: 134.13%;
+    --cabinet-center: 36.03%;
+    --cabinet-width: 34.60%;
+    --board-center: 74.36%;
+    --board-width: 15.70%;
+    --footline: 87.76%;
+  }
+}
+@media (prefers-reduced-motion:reduce) {
+  .winter-poster-art .winter-glints { animation:none; opacity:.35; }
+}
+html[data-reduced='true'] .winter-poster-art .winter-glints { animation:none; opacity:.35; }

@@ -1,0 +1,4 @@
+/* Same unchanged uploaded logo on both legal pages. */
+.legal-brand{justify-content:center;margin-bottom:1.5rem}.legal-brand img{width:180px;height:auto;object-fit:contain;mix-blend-mode:multiply}
+@media(max-width:600px){.legal-brand img{width:150px}}
+.legal-brand img{mix-blend-mode:normal}

@@ -1,0 +1,8 @@
+html.lenis {
+  scrollbar-gutter: stable;
+}
+
+/* Preserve the document's offset when a product, PDF or contact dialog opens. */
+html.lenis.lenis-stopped:not(.lenis-autoToggle) {
+  overflow: hidden;
+}

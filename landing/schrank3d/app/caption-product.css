@@ -1,0 +1,115 @@
+/* Supplemental product context appears only during individual product stops. */
+.product-caption.has-product:not([hidden]) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr);
+  align-items: center;
+  gap: 16px;
+  left: 4.3%;
+  right: 4.3%;
+}
+.product-caption.has-product::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  left: -5vw;
+  right: -5vw;
+  top: -35px;
+  bottom: -12px;
+  background: linear-gradient(to bottom, rgba(247,244,237,0), rgba(247,244,237,.97) 30%, #f7f4ed 60%);
+  pointer-events: none;
+}
+
+.caption-notice {
+  margin: 0;
+  max-width: 270px;
+  color: #344533;
+  text-align: left;
+  font-size: 11px;
+  line-height: 1.5;
+  opacity: .78;
+}
+
+.caption-main { min-width: 0; }
+.caption-shop { justify-self: end; min-width: 0; }
+.caption-shop-content {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+  max-width: 210px;
+  color: #344533;
+  text-align: right;
+  text-decoration: none;
+  font-size: 11px;
+  line-height: 1.4;
+  opacity: .78;
+}
+.caption-shop-content p { margin: 0; font: inherit; text-wrap: balance; }
+.caption-shop-text { white-space: nowrap; }
+.caption-shop-short { display: none; }
+.caption-shop a { color: inherit; text-decoration: none; border-radius: 5px; }
+.caption-shop-text:hover { text-decoration: underline; text-underline-offset: 3px; }
+.caption-shop-icon { display: inline-flex; align-items: center; min-height: 44px; }
+/* Let clicks between the two footer controls reach the shop link above. */
+.scene-bottom { pointer-events: none; }
+.scene-bottom button { pointer-events: auto; }
+.caption-shop a:focus-visible { outline: 2px solid #526b4c; outline-offset: 5px; }
+.caption-shop img { display: block; width: 92px; height: auto; }
+.start-product-context:not([hidden]) {
+  position: absolute;
+  left: 4.3%;
+  right: 4.3%;
+  bottom: 58px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  z-index: 6;
+}
+.start-product-context .caption-shop-content {
+  display: grid;
+  grid-template-columns: minmax(0, 210px) 72px;
+  align-items: center;
+  column-gap: 9px;
+  max-width: 291px;
+}
+.start-product-context .caption-shop-content p { grid-column: 1; grid-row: 1; }
+.start-product-context .caption-shop-content img,
+.start-product-context .caption-shop-icon { grid-column: 2; grid-row: 1; width: 72px; }
+
+@media (max-width: 700px) and (orientation: portrait) {
+  .product-caption.has-product:not([hidden]) {
+    left: 18px;
+    right: 18px;
+    bottom: 100px;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr) minmax(0, 1fr);
+    align-items: center;
+    gap: 5px;
+  }
+  .product-caption.has-product .caption-main { grid-column: 2; grid-row: 1; }
+  .product-caption.has-product .caption-main button { font-size: clamp(13px, 4vw, 18px); gap: 4px; padding: 3px; }
+  .product-caption.has-product .caption-main svg { width: 14px; height: 14px; flex: 0 0 14px; }
+  .product-caption.has-product .caption-main small { font-size: 8px; line-height: 1.3; }
+  .caption-notice { grid-column: 1; grid-row: 1; font-size: 10px; line-height: 1.4; }
+  .caption-shop { grid-column: 3; grid-row: 1; }
+  .caption-shop-content { font-size: 10px; line-height: 1.35; }
+  .caption-shop img { width: 58px; }
+  .start-product-context:not([hidden]) { left: 18px; right: 18px; bottom: 78px; align-items: center; }
+  .start-product-context .caption-notice, .start-product-context .caption-shop { max-width: calc(50% - 7px); }
+  .start-product-context .caption-shop-content { grid-template-columns: minmax(0, 1fr); }
+  .start-product-context .caption-shop-content p { grid-column: 1 / -1; grid-row: 1; }
+  .start-product-context .caption-shop-content img,
+  .start-product-context .caption-shop-icon { grid-column: 1; grid-row: 2; width: 53px; justify-self: end; }
+}
+
+@media (max-width: 800px) {
+  .caption-shop-full { display: none; }
+  .caption-shop-short { display: inline; }
+}
+
+@media (orientation: landscape) and (max-height: 500px) {
+  .product-caption.has-product:not([hidden]) { bottom: 50px; gap: 10px; }
+  .caption-notice, .caption-shop-content { font-size: 10px; line-height: 1.3; }
+  .caption-shop img { width: 68px; }
+  .start-product-context:not([hidden]) { bottom: 50px; gap: 10px; }
+}

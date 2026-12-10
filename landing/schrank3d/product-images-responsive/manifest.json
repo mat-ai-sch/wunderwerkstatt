@@ -1,0 +1,405 @@
+{
+  "description": "Separate lossless WebP copies. 768w files are downsampled; full files retain original pixels.",
+  "items": [
+    {
+      "source": "products/reconstructed/PP1_001.png",
+      "original_sha256": "a829e9caeec28c11bc55053d508671c2743e73a8fad50cc66dcc4a26a6f84fe2",
+      "source_size": 2187642,
+      "original_dimensions": [
+        1086,
+        1448
+      ],
+      "full": "product-images-responsive/PP1_001.lossless.webp",
+      "full_size": 1409670,
+      "full_decoded_pixels_identical": true,
+      "mobile": "product-images-responsive/PP1_001.768w.lossless.webp",
+      "mobile_size": 764010,
+      "mobile_dimensions": [
+        768,
+        1024
+      ],
+      "mobile_matches_resampled_pixels": true,
+      "icc_preserved": true
+    },
+    {
+      "source": "products/reconstructed/PP1_002.png",
+      "original_sha256": "c4644719e33f23ab07e2050bdbd42161c804971a92d9d433ebb3ce788bb8094c",
+      "source_size": 2714058,
+      "original_dimensions": [
+        1086,
+        1448
+      ],
+      "full": "product-images-responsive/PP1_002.lossless.webp",
+      "full_size": 1842422,
+      "full_decoded_pixels_identical": true,
+      "mobile": "product-images-responsive/PP1_002.768w.lossless.webp",
+      "mobile_size": 1008638,
+      "mobile_dimensions": [
+        768,
+        1024
+      ],
+      "mobile_matches_resampled_pixels": true,
+      "icc_preserved": true
+    },
+    {
+      "source": "products/reconstructed/PP1_003.png",
+      "original_sha256": "6814a6861085a7178229827d928efabe34e325930d2963b0513792b6e01ca5f0",
+      "source_size": 2386265,
+      "original_dimensions": [
+        1086,
+        1448
+      ],
+      "full": "product-images-responsive/PP1_003.lossless.webp",
+      "full_size": 1438332,
+      "full_decoded_pixels_identical": true,
+      "mobile": "product-images-responsive/PP1_003.768w.lossless.webp",
+      "mobile_size": 779112,
+      "mobile_dimensions": [
+        768,
+        1024
+      ],
+      "mobile_matches_resampled_pixels": true,
+      "icc_preserved": true
+    },
+    {
+      "source": "products/reconstructed/PP1_004.png",
+      "original_sha256": "4a2d9dd67940d263be65ea63033417badaf55f2234c6e6ccb741c893333e0e53",
+      "source_size": 2874276,
+      "original_dimensions": [
+        1086,
+        1448
+      ],
+      "full": "product-images-responsive/PP1_004.lossless.webp",
+      "full_size": 1896768,
+      "full_decoded_pixels_identical": true,
+      "mobile": "product-images-responsive/PP1_004.768w.lossless.webp",
+      "mobile_size": 1038894,
+      "mobile_dimensions": [
+        768,
+        1024
+      ],
+      "mobile_matches_resampled_pixels": true,
+      "icc_preserved": true
+    },
+    {
+      "source": "products/reconstructed/PP1_006_Ausrichtung.png",
+      "original_sha256": "243612375008b750729c535e579972fd3d1bd9844020dbec4c11346328f9dc95",
+      "source_size": 2037850,
+      "original_dimensions": [
+        1086,
+        1448
+      ],
+      "full": "product-images-responsive/PP1_006_Ausrichtung.lossless.webp",
+      "full_size": 1252438,
+      "full_decoded_pixels_identical": true,
+      "mobile": "product-images-responsive/PP1_006_Ausrichtung.768w.lossless.webp",
+      "mobile_size": 700892,
+      "mobile_dimensions": [
+        768,
+        1024
+      ],
+      "mobile_matches_resampled_pixels": true,
+      "icc_preserved": true
+    },
+    {
+      "source": "products/reconstructed/PP1_007.png",
+      "original_sha256": "06baa4aa6530f4dd15207a1f91f4a777835d4d4b5b38f4c9b65db1711f6eeddc",
+      "source_size": 2207020,
+      "original_dimensions": [
+        1086,
+        1448
+      ],
+      "full": "product-images-responsive/PP1_007.lossless.webp",
+      "full_size": 1387778,
+      "full_decoded_pixels_identical": true,
+      "mobile": "product-images-responsive/PP1_007.768w.lossless.webp",
+      "mobile_size": 758554,
+      "mobile_dimensions": [
+        768,
+        1024
+      ],
+      "mobile_matches_resampled_pixels": true,
+      "icc_preserved": true
+    },
+    {
+      "source": "products/reconstructed/PP1_008.png",
+      "original_sha256": "954ce28d9a81f2c9ad6f1f35887f8043edeea5d6f0ebebacc2dd249c31695193",
+      "source_size": 1955188,
+      "original_dimensions": [
+        1086,
+        1448
+      ],
+      "full": "product-images-responsive/PP1_008.lossless.webp",
+      "full_size": 1294282,
+      "full_decoded_pixels_identical": true,
+      "mobile": "product-images-responsive/PP1_008.768w.lossless.webp",
+      "mobile_size": 703088,
+      "mobile_dimensions": [
+        768,
+        1024
+      ],
+      "mobile_matches_resampled_pixels": true,
+      "icc_preserved": true
+    },
+    {
+      "source": "products/reconstructed/PP1_010.png",
+      "original_sha256": "2debc0ad468cd6bbf2a6326d92beb0d2a6b6e901785f6009bb632e58d0f888f9",
+      "source_size": 2488072,
+      "original_dimensions": [
+        1086,
+        1448
+      ],
+      "full": "product-images-responsive/PP1_010.lossless.webp",
+      "full_size": 1582822,
+      "full_decoded_pixels_identical": true,
+      "mobile": "product-images-responsive/PP1_010.768w.lossless.webp",
+      "mobile_size": 860782,
+      "mobile_dimensions": [
+        768,
+        1024
+      ],
+      "mobile_matches_resampled_pixels": true,
+      "icc_preserved": true
+    },
+    {
+      "source": "products/reconstructed/PP1_011.png",
+      "original_sha256": "923cb08b17409a7af39cd760aa40aba0a358b7f2e36f697694de431900816bfa",
+      "source_size": 2398456,
+      "original_dimensions": [
+        1086,
+        1448
+      ],
+      "full": "product-images-responsive/PP1_011.lossless.webp",
+      "full_size": 1546752,
+      "full_decoded_pixels_identical": true,
+      "mobile": "product-images-responsive/PP1_011.768w.lossless.webp",
+      "mobile_size": 854208,
+      "mobile_dimensions": [
+        768,
+        1024
+      ],
+      "mobile_matches_resampled_pixels": true,
+      "icc_preserved": true
+    },
+    {
+      "source": "products/reconstructed/PP1_013.png",
+      "original_sha256": "cc6fe1376ed2a4e59471e98ce581aee9bc101f083fc3c703a9e1f77aad27727f",
+      "source_size": 2031129,
+      "original_dimensions": [
+        1086,
+        1448
+      ],
+      "full": "product-images-responsive/PP1_013.lossless.webp",
+      "full_size": 1289950,
+      "full_decoded_pixels_identical": true,
+      "mobile": "product-images-responsive/PP1_013.768w.lossless.webp",
+      "mobile_size": 711868,
+      "mobile_dimensions": [
+        768,
+        1024
+      ],
+      "mobile_matches_resampled_pixels": true,
+      "icc_preserved": true
+    },
+    {
+      "source": "products/reconstructed/PP1_014.png",
+      "original_sha256": "d33cd6d0bdc7e877180826b00232e75aee3871f6fa8c5b0ebab1fa4250774699",
+      "source_size": 2292867,
+      "original_dimensions": [
+        1086,
+        1448
+      ],
+      "full": "product-images-responsive/PP1_014.lossless.webp",
+      "full_size": 1519998,
+      "full_decoded_pixels_identical": true,
+      "mobile": "product-images-responsive/PP1_014.768w.lossless.webp",
+      "mobile_size": 832488,
+      "mobile_dimensions": [
+        768,
+        1024
+      ],
+      "mobile_matches_resampled_pixels": true,
+      "icc_preserved": true
+    },
+    {
+      "source": "products/reconstructed/PP1_016.png",
+      "original_sha256": "9a148e622f7375ce30cd97836cd615f6111562b702ec4b18be98316e3a4ba1f1",
+      "source_size": 2325175,
+      "original_dimensions": [
+        1086,
+        1448
+      ],
+      "full": "product-images-responsive/PP1_016.lossless.webp",
+      "full_size": 1548278,
+      "full_decoded_pixels_identical": true,
+      "mobile": "product-images-responsive/PP1_016.768w.lossless.webp",
+      "mobile_size": 847986,
+      "mobile_dimensions": [
+        768,
+        1024
+      ],
+      "mobile_matches_resampled_pixels": true,
+      "icc_preserved": true
+    },
+    {
+      "source": "products/reconstructed/PP1_018.png",
+      "original_sha256": "46cbf41ca4c489ac3e4dbe6840a1f058dd242ca1df133d1f260ced363d8f1c17",
+      "source_size": 1976997,
+      "original_dimensions": [
+        1086,
+        1448
+      ],
+      "full": "product-images-responsive/PP1_018.lossless.webp",
+      "full_size": 1291902,
+      "full_decoded_pixels_identical": true,
+      "mobile": "product-images-responsive/PP1_018.768w.lossless.webp",
+      "mobile_size": 698870,
+      "mobile_dimensions": [
+        768,
+        1024
+      ],
+      "mobile_matches_resampled_pixels": true,
+      "icc_preserved": true
+    },
+    {
+      "source": "products/reconstructed/PP1_022.png",
+      "original_sha256": "972fa85dd3cbe1e3ff72e60c63fbac11f4986ab26f65c26451137e1f43e053ef",
+      "source_size": 3389074,
+      "original_dimensions": [
+        1086,
+        1448
+      ],
+      "full": "product-images-responsive/PP1_022.lossless.webp",
+      "full_size": 2231588,
+      "full_decoded_pixels_identical": true,
+      "mobile": "product-images-responsive/PP1_022.768w.lossless.webp",
+      "mobile_size": 1212308,
+      "mobile_dimensions": [
+        768,
+        1024
+      ],
+      "mobile_matches_resampled_pixels": true,
+      "icc_preserved": true
+    },
+    {
+      "source": "products/reconstructed/PP1_023.png",
+      "original_sha256": "2924eeb80aa727191437dbd09450db1ae8e78bef5b56f63f17baede87454e337",
+      "source_size": 3174033,
+      "original_dimensions": [
+        1086,
+        1448
+      ],
+      "full": "product-images-responsive/PP1_023.lossless.webp",
+      "full_size": 2111780,
+      "full_decoded_pixels_identical": true,
+      "mobile": "product-images-responsive/PP1_023.768w.lossless.webp",
+      "mobile_size": 1165902,
+      "mobile_dimensions": [
+        768,
+        1024
+      ],
+      "mobile_matches_resampled_pixels": true,
+      "icc_preserved": true
+    },
+    {
+      "source": "products/reconstructed/PP1_027.png",
+      "original_sha256": "580eb3cea4466fc61696e4eb55019f6047002c820161176efb7c31ab16ba68d0",
+      "source_size": 3378180,
+      "original_dimensions": [
+        1086,
+        1448
+      ],
+      "full": "product-images-responsive/PP1_027.lossless.webp",
+      "full_size": 2307450,
+      "full_decoded_pixels_identical": true,
+      "mobile": "product-images-responsive/PP1_027.768w.lossless.webp",
+      "mobile_size": 1279156,
+      "mobile_dimensions": [
+        768,
+        1024
+      ],
+      "mobile_matches_resampled_pixels": true,
+      "icc_preserved": true
+    },
+    {
+      "source": "products/reconstructed/PP1_033.png",
+      "original_sha256": "1424cb04d5d4e073d07a6b08d829a83be58b346a27fe0a15a26fe41a74c2e488",
+      "source_size": 3608433,
+      "original_dimensions": [
+        1086,
+        1448
+      ],
+      "full": "product-images-responsive/PP1_033.lossless.webp",
+      "full_size": 2314044,
+      "full_decoded_pixels_identical": true,
+      "mobile": "product-images-responsive/PP1_033.768w.lossless.webp",
+      "mobile_size": 1266328,
+      "mobile_dimensions": [
+        768,
+        1024
+      ],
+      "mobile_matches_resampled_pixels": true,
+      "icc_preserved": true
+    },
+    {
+      "source": "products/reconstructed/PP1_044.png",
+      "original_sha256": "6af381fa83273bd58f239ffc528ea67fd4f3bf91af9888dcd6587bd4afdca626",
+      "source_size": 3094659,
+      "original_dimensions": [
+        1086,
+        1448
+      ],
+      "full": "product-images-responsive/PP1_044.lossless.webp",
+      "full_size": 2123108,
+      "full_decoded_pixels_identical": true,
+      "mobile": "product-images-responsive/PP1_044.768w.lossless.webp",
+      "mobile_size": 1146312,
+      "mobile_dimensions": [
+        768,
+        1024
+      ],
+      "mobile_matches_resampled_pixels": true,
+      "icc_preserved": true
+    },
+    {
+      "source": "products/reconstructed/PP1_Kranz_KI_ENTWURF_nicht_originalgetreu.png",
+      "original_sha256": "553e6711aa9ba7d0a0901a68fb5575bb04620fc392420ffe26dc9fa639a1bc48",
+      "source_size": 2210450,
+      "original_dimensions": [
+        1254,
+        1254
+      ],
+      "full": "product-images-responsive/PP1_Kranz_KI_ENTWURF_nicht_originalgetreu.lossless.webp",
+      "full_size": 1378746,
+      "full_decoded_pixels_identical": true,
+      "mobile": "product-images-responsive/PP1_Kranz_KI_ENTWURF_nicht_originalgetreu.768w.lossless.webp",
+      "mobile_size": 576958,
+      "mobile_dimensions": [
+        768,
+        768
+      ],
+      "mobile_matches_resampled_pixels": true,
+      "icc_preserved": true
+    },
+    {
+      "source": "products/reconstructed/Papiertuete_PP1.png",
+      "original_sha256": "db3e114878cc70a27990cace2051c4b4f499a7a7bc7eb8918d813a0fbb935a05",
+      "source_size": 2331505,
+      "original_dimensions": [
+        1086,
+        1448
+      ],
+      "full": "product-images-responsive/Papiertuete_PP1.lossless.webp",
+      "full_size": 1502320,
+      "full_decoded_pixels_identical": true,
+      "mobile": "product-images-responsive/Papiertuete_PP1.768w.lossless.webp",
+      "mobile_size": 753084,
+      "mobile_dimensions": [
+        768,
+        1024
+      ],
+      "mobile_matches_resampled_pixels": true,
+      "icc_preserved": true
+    }
+  ]
+}

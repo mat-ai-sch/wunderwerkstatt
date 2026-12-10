@@ -1,0 +1,44 @@
+/* Keep the short introduction clear of the controls on portrait phones. */
+@media (max-width: 700px) and (orientation: portrait) {
+  .intro {
+    bottom: clamp(100px, 16svh, 140px);
+  }
+}
+
+@media (orientation: landscape) and (max-height: 500px) {
+  .intro p:not(.eyebrow) {
+    font-size: 11px;
+    line-height: 1.55;
+  }
+}
+
+@media (orientation: landscape) and (max-height: 360px) {
+  .intro {
+    top: 48px;
+  }
+}
+
+/* Portrait tablets need the same stacked composition, with their own spacing. */
+@media (min-width: 701px) and (max-width: 900px) and (orientation: portrait) {
+  .intro {
+    inset: auto 27px clamp(112px, 14svh, 150px);
+    transform: none;
+    text-align: center;
+  }
+
+  .intro h2 {
+    margin: 6px 0 13px;
+    font-size: 30px;
+  }
+
+  .intro h2 br {
+    display: none;
+  }
+
+  .intro p:not(.eyebrow) {
+    max-width: 500px;
+    margin: 8px auto;
+    font-size: 13px;
+    line-height: 1.7;
+  }
+}

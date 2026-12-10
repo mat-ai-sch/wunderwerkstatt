@@ -1,0 +1,12 @@
+.site-search-list { list-style: none; margin: 12px 0 0; padding: 0; }
+.site-search-item { border-bottom: 1px solid #e6e9df; }
+.site-search-result { width: 100%; min-height: 54px; text-decoration: none; text-align: left; }
+.site-search-result > span:first-of-type { min-width: 0; overflow-wrap: anywhere; }
+.site-search-result small { overflow-wrap: anywhere; line-height: 1.5; }
+.site-search-arrow { flex: 0 0 auto !important; }
+.site-search-result:focus-visible { outline: 2px solid #465444; outline-offset: -2px; }
+#search-count { min-height: 1.4em; }
+@media (max-width: 700px) {
+  .site-search-result { gap: 10px; }
+  .site-search-result img { width: 43px; height: 54px; }
+}
