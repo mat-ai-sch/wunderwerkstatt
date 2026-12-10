@@ -542,16 +542,24 @@
 .story-page .route-directions span+span{margin-top:5px}
 /* The desktop visitor reaches the front of the cabinet; mobile has its own layout. */
 @media (min-width:901px) and (min-height:501px){
- .story-page .cabinet-visual .visitor-puppet{left:calc(30% + var(--arrival, 0) * 2%);bottom:-0.5%}
+ .story-page .cabinet-visual .visitor-puppet{left:calc(30% + var(--arrival, 0) * 2%);bottom:-2%}
 }
 /* Match the supplied Etsy lockup: suffix seated on the wordmark baseline. */
-.etsy-shop-suffix{font-size:16.5px;line-height:1;transform:translateY(6px)}
+.etsy-shop-suffix{font-size:13px;line-height:1;transform:translateY(5px)}
 
 /* Distinct route paragraphs on desktop. */
 @media (min-width:901px){.story-page .route-directions span+span{margin-top:14px}}
 
 /* Align the visible icon contours while preserving their touch targets. */
-.story-page .navigation a[aria-label="Kontaktformular öffnen"] svg{transform:scaleY(1.4)}
+.story-page .navigation a[aria-label="Kontaktformular öffnen"] svg{transform:scaleY(1.28)}
 .story-page .navigation a[aria-label="Startseite"] svg{transform:scaleY(1.12)}
 @media (min-width:701px){.story-page .navigation a[aria-label="Startseite"] svg{transform:translate(9px,-0.65px) scaleY(1.12)}}
 @media (max-width:560px){.story-page .navigation a[aria-label="Startseite"] svg{transform:translateX(4px) scaleY(1.12)}}
+
+/* Match the menu strokes to the height of the other desktop icons. */
+@media (min-width:901px){.story-page .navigation .menu-toggle svg{transform:translate(-2px,0.5px) scaleY(1.75)}}
+
+/* A shared ground shadow anchors the visitor in front of the cabinet. */
+@media (min-width:901px) and (min-height:501px){
+ .story-page .cabinet-visual:after{content:"";position:absolute;left:20%;bottom:-1%;width:48%;height:4%;z-index:2;pointer-events:none;background:radial-gradient(ellipse,rgba(65,61,51,.18),rgba(65,61,51,0) 72%)}
+}
