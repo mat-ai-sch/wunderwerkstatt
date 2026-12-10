@@ -545,7 +545,7 @@
  .story-page .cabinet-visual .visitor-puppet{left:calc(30% + var(--arrival, 0) * 2%);bottom:2%}
 }
 /* Match the supplied Etsy lockup: suffix seated on the wordmark baseline. */
-.etsy-shop-suffix{font-size:16px;line-height:1;transform:translateY(3px)}
+.etsy-shop-suffix{font-size:15px;line-height:1;transform:translateY(4px)}
 
 /* Distinct route paragraphs on desktop. */
 @media (min-width:901px){.story-page .route-directions span+span{margin-top:14px}}
