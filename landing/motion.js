@@ -45,16 +45,18 @@
   // ---- GSAP: calm, staggered entrance of each story panel ----
   if (gsap) {
     root.classList.add('ww-gsap');
+    // Only the text appears in steps. Illustrations (map, walk, cabinet with the
+    // figure) are never faded or moved, so the scenes stay complete while scrolling.
+    const visual = '.map-wrap, .route-map, .walk-scene, .walk-graphic, .cabinet-visual, picture, img, canvas, svg';
     const parts = panel => {
-      const direct = [...panel.children];
-      // Two-column panels (map, walk, cabinet): animate the text lines and the illustration.
       const copy = panel.querySelector('.route-copy, .cabinet-copy');
-      return copy ? [...copy.children, ...direct.filter(el => el !== copy)] : direct;
+      return [...(copy || panel).children].filter(el => !el.matches(visual) && !el.querySelector('.visitor-puppet, canvas'));
     };
     document.addEventListener('ww:panel', event => {
       const panel = event.detail?.panel;
       if (!panel) return;
       const items = parts(panel);
+      if (!items.length) return;
       gsap.killTweensOf(items);
       gsap.fromTo(items, {autoAlpha: 0, y: 14}, {autoAlpha: 1, y: 0, duration: 0.6, ease: 'power3.out', stagger: 0.05, overwrite: true, clearProps: 'opacity,visibility,transform'});
     });
