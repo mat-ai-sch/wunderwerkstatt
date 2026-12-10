@@ -6,3 +6,5 @@ html.lenis,html.lenis body{height:auto}
 html.lenis,html.lenis.lenis-smooth,html.ww-smooth{scroll-behavior:auto!important}
 /* GSAP übernimmt den Auftritt der Abschnitte. */
 html.ww-gsap .story-page .stage-panel{animation:none}
+/* Figur: keine eigenen Compositing-Ebenen je Körperteil, damit Safari alle Teile zeichnet. */
+.story-page .visitor-part{will-change:auto!important}

@@ -56,7 +56,9 @@
   }
 
   // ---- Paths sampled once; moved with the `translate` property (compositor), not left/top (layout) ----
-  const canTranslate = !!(window.CSS && CSS.supports && CSS.supports('translate', '1px 1px'));
+  // Positioned with left/top in percent: the figure's sprite layers (clip-path) are
+  // repainted reliably in every browser, and no measured box size is needed.
+  const canTranslate = false;
   function buildTrack(path, samples, turnWindow) {
     const length = path.getTotalLength();
     const xs = new Float32Array(samples + 1), ys = new Float32Array(samples + 1), heading = new Float32Array(samples + 1);
