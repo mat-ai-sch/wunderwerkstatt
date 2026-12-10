@@ -97,10 +97,12 @@
   const setStyle = (el, prop, value) => { const c = cacheOf(el); if (c[prop] !== value) { c[prop] = value; el.style[prop] = value; } };
 
   // The drive and the walk glide a little behind the scroll, so each swipe reads as calm motion.
-  const lag = {3: 320, 4: 220, 5: 110};
+  // With smooth scrolling (motion.js) the scroll itself already glides, so the scenes follow more closely.
+  const lag = {3: 320, 4: 220, 5: 110}, lagSmooth = {3: 140, 4: 110, 5: 70};
   function follow(key, target, dt) {
     if (reduced.matches || eased[key] === null) { eased[key] = target; return target; }
-    eased[key] += (target - eased[key]) * (1 - Math.exp(-dt / lag[key]));
+    const tau = (root.classList.contains('ww-smooth') ? lagSmooth : lag)[key];
+    eased[key] += (target - eased[key]) * (1 - Math.exp(-dt / tau));
     if (Math.abs(target - eased[key]) < 0.0005) eased[key] = target;
     else queue();
     return eased[key];
@@ -203,6 +205,7 @@
     if (best !== current) {
       current = best;
       panels.forEach((panel, i) => panel.classList.toggle('is-active', i === best));
+      document.dispatchEvent(new CustomEvent('ww:panel', {detail: {index: best, panel: panels[best]}}));
       stage.classList.toggle('is-illustrated', best === 3 || best === 4 || best === 5);
       stage.classList.toggle('is-intro', best === 0);
       stage.classList.toggle('is-welcome', best === 1);
@@ -257,9 +260,15 @@
 
   // ---- Stops used by the "next" button only (scrolling itself is never snapped) ----
   const behavior = () => reduced.matches ? 'instant' : 'smooth';
+  // Smooth scrolling (motion.js), if active, glides there; otherwise the browser scrolls.
+  function glideTo(top, how) {
+    if (window.wwScrollTo && how !== 'instant') window.wwScrollTo(top);
+    else if (window.wwScrollTo) window.wwScrollTo(top, true);
+    else scrollTo({top, behavior: how || behavior()});
+  }
   function scrollToStep(index, how) {
     if (!steps[index]) return;
-    scrollTo({top: stepTarget(index), behavior: how || behavior()});
+    glideTo(stepTarget(index), how);
   }
   function contactZone() {
     const contact = document.querySelector('#kontakt');
@@ -299,7 +308,7 @@
   }
   scrollCue?.addEventListener('click', () => {
     const y = scrollY, next = snapTargets().find(t => t > y + 4);
-    if (next !== undefined) scrollTo({top: next, behavior: behavior()});
+    if (next !== undefined) glideTo(next);
   });
 
   // Anchors name the visible content; in the scroll story they lead to its step.

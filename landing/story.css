@@ -755,3 +755,8 @@ html .story-page .mobile-full-logo img{margin-block:calc(min(150vw,620px) * -.08
  html .story-page #bezahlen{grid-template-columns:minmax(0,.6fr) minmax(0,1.4fr)}
 }
 @media (orientation:landscape) and (max-height:500px) and (min-width:901px) and (max-width:1180px){html .story-page #bezahlen{width:min(100%,62vw,720px)}}
+/* Zweizeilige Begrüßung auf flachen Handy-Querformaten: etwas kompakter, damit der Pfeil frei bleibt. */
+@media (orientation:landscape) and (max-height:500px){
+ html .story-page .stage-panel[data-panel="1"] h1{font-size:clamp(26px,8svh,36px);line-height:1.02;margin-bottom:10px}
+ html .story-page .stage-panel[data-panel="1"]>p:not(.stage-kicker){line-height:1.5}
+}
