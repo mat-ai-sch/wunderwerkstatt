@@ -12,6 +12,7 @@
   const visitor = document.querySelector('.arriving-visitor');
   const clamp = value => Math.max(0, Math.min(1, value));
   const smooth = value => { const t = clamp(value); return t * t * (3 - 2 * t); };
+  const round = (value, digits = 3) => { const f = 10 ** digits; return Math.round(value * f) / f; };
   if (!stage || !steps.length || !panels.length) return;
 
   // Fallback first: without this class every panel stays visible as a normal page.
@@ -22,28 +23,78 @@
   const isReload = navigation?.type === 'reload';
   if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
 
-  let current = -1, pending = false, lastTime = 0;
-  let tops = [], heights = [];
+  // ---------------------------------------------------------------------------
+  // Free scrolling: the page scrolls natively (wheel, touch, keyboard, scrollbar).
+  // Nothing here intercepts input events or jumps between sections. The scenes
+  // (drive, walk, cabinet) are driven by the scroll position only.
+  // ---------------------------------------------------------------------------
+  const CAR_TURN_WINDOW = 55;   // SVG units over which the car's heading is smoothed at the path corner (0 = as before)
+  const CAR_SAMPLES = 480, WALK_SAMPLES = 360;
+
+  let current = -1, pending = false, lastTime = 0, atStart = null;
+  let tops = [], heights = [], targets = [];
+
   // Smoothed progress per scene, so wheel steps and fast swipes never jump.
   const eased = {3: null, 4: null, 5: null};
 
+  const marginOf = el => parseFloat(getComputedStyle(el).scrollMarginTop) || 0;
+  // Everything that needs layout is measured here, once per resize, never per frame.
   function measure() {
-    tops = steps.map(step => step.getBoundingClientRect().top + scrollY);
+    const y = scrollY;
+    tops = steps.map(step => step.getBoundingClientRect().top + y);
     heights = steps.map(step => step.offsetHeight);
+    targets = steps.map((step, i) => Math.max(0, Math.round(tops[i] - marginOf(step))));
+    readBoxes();
     sequence.resize();
   }
-
+  const stepTarget = index => targets[index];
+  const sceneSteps = [3, 4];
+  const sceneSpan = index => Math.max(1, heights[index] - innerHeight * .6);
   function activeStep(center) {
     for (let i = 0; i < steps.length; i++) if (center < tops[i] + heights[i]) return i;
     return steps.length - 1;
   }
 
-  function place(el, path, progress, w, h) {
-    if (!el || !path) return;
-    const pos = path.getPointAtLength(path.getTotalLength() * clamp(progress));
-    el.style.left = `${pos.x / w * 100}%`;
-    el.style.top = `${pos.y / h * 100}%`;
+  // ---- Paths sampled once; moved with the `translate` property (compositor), not left/top (layout) ----
+  const canTranslate = !!(window.CSS && CSS.supports && CSS.supports('translate', '1px 1px'));
+  function buildTrack(path, samples, turnWindow) {
+    const length = path.getTotalLength();
+    const xs = new Float32Array(samples + 1), ys = new Float32Array(samples + 1), heading = new Float32Array(samples + 1);
+    for (let i = 0; i <= samples; i++) { const p = path.getPointAtLength(length * i / samples); xs[i] = p.x; ys[i] = p.y; }
+    const k = Math.max(1, Math.round(turnWindow / (length / samples)));
+    for (let i = 0; i <= samples; i++) {
+      // The window shrinks towards both ends, so start and end keep their exact tangent.
+      const w = Math.max(1, Math.min(k, i, samples - i));
+      const a = Math.max(0, i - w), b = Math.min(samples, i + w);
+      let angle = Math.atan2(ys[b] - ys[a], xs[b] - xs[a]);
+      if (i > 0) { while (angle - heading[i - 1] > Math.PI) angle -= 2 * Math.PI; while (angle - heading[i - 1] < -Math.PI) angle += 2 * Math.PI; }
+      heading[i] = angle;
+    }
+    return {xs, ys, heading, samples};
   }
+  const pt = {x: 0, y: 0, angle: 0};
+  function sample(track, t) {
+    const f = clamp(t) * track.samples, i = Math.min(track.samples - 1, Math.floor(f)), u = f - i;
+    pt.x = track.xs[i] + (track.xs[i + 1] - track.xs[i]) * u;
+    pt.y = track.ys[i] + (track.ys[i + 1] - track.ys[i]) * u;
+    pt.angle = (track.heading[i] + (track.heading[i + 1] - track.heading[i]) * u) * 180 / Math.PI;
+    return pt;
+  }
+  let carTrack = null, walkTrack = null;
+  const carBox = {el: null, w: 0, h: 0}, walkBox = {el: null, w: 0, h: 0};
+  let carState = {x: 0, y: 0, angle: 0};
+  function readBoxes() {
+    carBox.el = car && (car.offsetParent || car.parentElement);
+    walkBox.el = walker && (walker.offsetParent || walker.parentElement);
+    if (carBox.el) { carBox.w = carBox.el.clientWidth; carBox.h = carBox.el.clientHeight; }
+    if (walkBox.el) { walkBox.w = walkBox.el.clientWidth; walkBox.h = walkBox.el.clientHeight; }
+  }
+
+  // Styles are only written when a value really changed.
+  const written = new WeakMap();
+  const cacheOf = el => { let c = written.get(el); if (!c) { c = {}; written.set(el, c); } return c; };
+  const setVar = (el, name, value) => { const c = cacheOf(el); if (c[name] !== value) { c[name] = value; el.style.setProperty(name, value); } };
+  const setStyle = (el, prop, value) => { const c = cacheOf(el); if (c[prop] !== value) { c[prop] = value; el.style[prop] = value; } };
 
   // The drive and the walk glide a little behind the scroll, so each swipe reads as calm motion.
   const lag = {3: 320, 4: 220, 5: 110};
@@ -106,22 +157,49 @@
       ctx.globalAlpha = 1; ctx.drawImage(frames[i], x, y, s, s);
       if (mix > 0.002) { ctx.globalAlpha = mix; ctx.drawImage(frames[i + 1], x, y, s, s); ctx.globalAlpha = 1; }
     }
-    return {load, resize, set(v) { value = clamp(v); draw(); }};
+    // Unchanged values are ignored; otherwise every frame outside the cabinet scene would probe the layout.
+    return {load, resize, set(v) { v = clamp(v); if (v === value) return; value = v; draw(); }};
   })();
+
+  function drawCar(t) {
+    if (!carTrack) {
+      carTrack = buildTrack(carPath, CAR_SAMPLES, CAR_TURN_WINDOW);
+      car.style.left = `${carTrack.xs[0] / 1163 * 100}%`;
+      car.style.top = `${carTrack.ys[0] / 548 * 100}%`;
+      readBoxes();
+    }
+    const p = sample(carTrack, t);
+    const angle = round(p.angle + 90, 2);
+    carState = {x: p.x / 1163 * 100, y: p.y / 548 * 100, angle};
+    setStyle(car, 'transform', `translate(-50%,-55%) rotate(${angle}deg)`);
+    if (canTranslate) setStyle(car, 'translate', `${round((p.x - carTrack.xs[0]) / 1163 * carBox.w, 2)}px ${round((p.y - carTrack.ys[0]) / 548 * carBox.h, 2)}px`);
+    else { setStyle(car, 'left', `${carState.x}%`); setStyle(car, 'top', `${carState.y}%`); }
+  }
+  function drawWalker(t) {
+    if (!walkTrack) {
+      walkTrack = buildTrack(walkPath, WALK_SAMPLES, 1);
+      walker.style.left = `${walkTrack.xs[0] / 760 * 100}%`;
+      walker.style.top = `${walkTrack.ys[0] / 460 * 100}%`;
+      readBoxes();
+    }
+    const p = sample(walkTrack, t);
+    if (canTranslate) setStyle(walker, 'translate', `${round((p.x - walkTrack.xs[0]) / 760 * walkBox.w, 2)}px ${round((p.y - walkTrack.ys[0]) / 460 * walkBox.h, 2)}px`);
+    else { setStyle(walker, 'left', `${p.x / 760 * 100}%`); setStyle(walker, 'top', `${p.y / 460 * 100}%`); }
+  }
 
   function update() {
     pending = false;
     const now = performance.now();
     const dt = Math.min(64, Math.max(0, now - (lastTime || now)));
     lastTime = now;
-    const center = scrollY + innerHeight * .56;
+    const y = scrollY;
+    const center = y + innerHeight * .56;
     const best = activeStep(center);
     // Drive and walk start exactly at the section's resting position and are finished
     // (car parked, visitor at the door) before the last stop inside the section.
     const progress = sceneSteps.includes(best)
-      ? clamp((scrollY - stepTarget(best)) / sceneSpan(best))
+      ? clamp((y - stepTarget(best)) / sceneSpan(best))
       : clamp((center - tops[best]) / heights[best]);
-
     if (best !== current) {
       current = best;
       panels.forEach((panel, i) => panel.classList.toggle('is-active', i === best));
@@ -135,26 +213,20 @@
       if (best >= 2) sequence.load();
       // The cabinet box has no size while its panel is hidden; measure it on arrival.
       if (best === 5) sequence.resize();
+      if (best === 3 || best === 4) readBoxes();
     }
-    document.body.classList.toggle('story-at-start', best === 0 && scrollY < innerHeight * .65);
-
+    const nearStart = best === 0 && y < innerHeight * .65;
+    if (nearStart !== atStart) { atStart = nearStart; document.body.classList.toggle('story-at-start', nearStart); }
     if (best === 3 && car && carPath) {
-      const t = reduced.matches ? 1 : follow(3, progress, dt);
-      const len = carPath.getTotalLength();
-      const pos = carPath.getPointAtLength(len * t);
-      const next = carPath.getPointAtLength(Math.min(len, len * t + .1));
-      const prev = carPath.getPointAtLength(Math.max(0, len * t - .1));
-      car.style.left = `${pos.x / 1163 * 100}%`;
-      car.style.top = `${pos.y / 548 * 100}%`;
-      car.style.transform = `translate(-50%,-55%) rotate(${Math.atan2(next.y - prev.y, next.x - prev.x) * 180 / Math.PI + 90}deg)`;
+      drawCar(reduced.matches ? 1 : follow(3, progress, dt));
     }
-    if (best === 4 && walker) {
+    if (best === 4 && walker && walkPath) {
       const walking = reduced.matches ? 1 : follow(4, progress, dt);
-      place(walker, walkPath, walking, 760, 460);
+      drawWalker(walking);
       const gait = reduced.matches ? 0 : Math.sin(walking * Math.PI * 18) * Math.sin(walking * Math.PI);
-      walker.style.setProperty('--gait', gait);
-      walker.style.setProperty('--bounce', `${-1.6 * Math.abs(gait)}px`);
-      walker.style.setProperty('--lean', gait * .8);
+      setVar(walker, '--gait', String(round(gait)));
+      setVar(walker, '--bounce', `${round(-1.6 * Math.abs(gait))}px`);
+      setVar(walker, '--lean', String(round(gait * .8)));
     }
     if (best === 5 && visitor) {
       // The visitor arrives before either door starts to open. Reversing the
@@ -165,16 +237,17 @@
       const gait = reduced.matches ? 0 : Math.sin(arrival * Math.PI * 10) * Math.sin(arrival * Math.PI);
       const reach = reduced.matches ? 0 : smooth((local - .19) / .10) * (1 - smooth((local - .43) / .10));
       const nod = reduced.matches ? 0 : smooth((local - .40) / .11) * (1 - smooth((local - .65) / .10));
-      visitor.style.setProperty('--arrival', arrival);
-      visitor.style.setProperty('--gait', gait);
-      visitor.style.setProperty('--lift-left', Math.max(0, gait));
-      visitor.style.setProperty('--lift-right', Math.max(0, -gait));
-      visitor.style.setProperty('--bounce', `${-2.5 * Math.abs(gait)}px`);
-      visitor.style.setProperty('--lean', gait * .8 + reach * 1.2);
-      visitor.style.setProperty('--reach', reach);
-      visitor.style.setProperty('--nod', nod);
-      visitor.style.setProperty('--visitor-opacity', 1);
-      visitor.classList.toggle('walking', arrival < .98 && !reduced.matches);
+      setVar(visitor, '--arrival', String(round(arrival)));
+      setVar(visitor, '--gait', String(round(gait)));
+      setVar(visitor, '--lift-left', String(round(Math.max(0, gait))));
+      setVar(visitor, '--lift-right', String(round(Math.max(0, -gait))));
+      setVar(visitor, '--bounce', `${round(-2.5 * Math.abs(gait))}px`);
+      setVar(visitor, '--lean', String(round(gait * .8 + reach * 1.2)));
+      setVar(visitor, '--reach', String(round(reach)));
+      setVar(visitor, '--nod', String(round(nod)));
+      setVar(visitor, '--visitor-opacity', '1');
+      const walking = arrival < .98 && !reduced.matches;
+      if (walking !== cacheOf(visitor).walking) { cacheOf(visitor).walking = walking; visitor.classList.toggle('walking', walking); }
       sequence.set(opening);
     } else {
       sequence.set(0);
@@ -182,17 +255,28 @@
   }
   function queue() { if (!pending) { pending = true; requestAnimationFrame(update); } }
 
-  const marginOf = el => parseFloat(getComputedStyle(el).scrollMarginTop) || 0;
-  function stepTarget(index) { return Math.max(0, Math.round(tops[index] - marginOf(steps[index]))); }
-  const sceneSteps = [3, 4];
-  function sceneSpan(index) { return Math.max(1, heights[index] - innerHeight * .6); }
-  function scrollToStep(index, behavior) {
+  // ---- Stops used by the "next" button only (scrolling itself is never snapped) ----
+  const behavior = () => reduced.matches ? 'instant' : 'smooth';
+  function scrollToStep(index, how) {
     if (!steps[index]) return;
-    scrollTo({top: stepTarget(index), behavior: behavior || (reduced.matches ? 'instant' : 'smooth')});
+    scrollTo({top: stepTarget(index), behavior: how || behavior()});
   }
-
-  // Mouse wheels move a few pixels per notch, which CSS snapping would pull back
-  // to the same section. One wheel gesture therefore moves exactly one section.
+  function contactZone() {
+    const contact = document.querySelector('#kontakt');
+    const form = document.querySelector('#kontakt .contact-dialog, #contact-form-mount');
+    if (!contact) return null;
+    const header = marginOf(contact);
+    const intro = Math.round(contact.getBoundingClientRect().top + scrollY - header);
+    let start = intro, end = intro;
+    if (form && form.offsetHeight) {
+      const r = form.getBoundingClientRect();
+      const top = r.top + scrollY - header - 16, bottom = r.bottom + scrollY + 24 - innerHeight;
+      start = Math.max(intro, Math.round(top));
+      end = Math.max(start, Math.round(bottom));
+      if (start - intro < 40 && end - intro < 40) start = end = intro;
+    }
+    return {intro, form: start, end};
+  }
   function snapTargets() {
     const max = document.documentElement.scrollHeight - innerHeight;
     const view = innerHeight;
@@ -213,119 +297,9 @@
     list.push(max);
     return [...new Set(list.map(v => Math.round(Math.min(max, Math.max(0, v)))))].sort((a, b) => a - b);
   }
-  // Contact: the intro is one section, the form the next. Inside the form the page
-  // scrolls freely, so the form is read as one piece instead of being cut into pages.
-  function contactZone() {
-    const contact = document.querySelector('#kontakt');
-    const form = document.querySelector('#kontakt .contact-dialog, #contact-form-mount');
-    if (!contact) return null;
-    const header = marginOf(contact);
-    const intro = Math.round(contact.getBoundingClientRect().top + scrollY - header);
-    let start = intro, end = intro;
-    if (form && form.offsetHeight) {
-      const r = form.getBoundingClientRect();
-      const top = r.top + scrollY - header - 16, bottom = r.bottom + scrollY + 24 - innerHeight;
-      start = Math.max(intro, Math.round(top));
-      end = Math.max(start, Math.round(bottom));
-      // Intro and form side by side and fully visible: one section.
-      if (start - intro < 40 && end - intro < 40) start = end = intro;
-    }
-    return {intro, form: start, end};
-  }
-  function freeScroll(dir) {
-    const zone = contactZone();
-    if (!zone || zone.end - zone.form < 8) return false;
-    const y = scrollY;
-    return dir > 0 ? y >= zone.form - 2 && y < zone.end - 2 : y > zone.form + 2 && y <= zone.end + 2;
-  }
-  // After a free (native) scroll inside the form settles outside it, ease to the nearest stop.
-  let freeActive = false, settleTimer = 0;
-  addEventListener('scroll', () => {
-    if (!freeActive) return;
-    clearTimeout(settleTimer);
-    settleTimer = setTimeout(() => {
-      freeActive = false;
-      const zone = contactZone(), y = scrollY;
-      if (!zone || (y >= zone.form - 2 && y <= zone.end + 2)) return;
-      const targets = snapTargets();
-      const near = targets.reduce((a, b) => Math.abs(b - y) < Math.abs(a - y) ? b : a, targets[0]);
-      if (Math.abs(near - y) > 2) scrollTo({top: near, behavior: reduced.matches ? 'instant' : 'smooth'});
-    }, 160);
-  }, {passive: true});
-  function page(dir) {
-    const targets = snapTargets(), y = scrollY;
-    const next = dir > 0 ? targets.find(t => t > y + 4) : [...targets].reverse().find(t => t < y - 4);
-    if (next !== undefined) requestAnimationFrame(() => scrollTo({top: next, behavior: reduced.matches ? 'instant' : 'smooth'}));
-  }
-  addEventListener('keydown', event => {
-    if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey) return;
-    if (event.target.closest?.('input, textarea, select, [contenteditable], dialog, .menu, button')) return;
-    const keys = {PageDown: 1, ArrowDown: 1, ' ': event.shiftKey ? -1 : 1, PageUp: -1, ArrowUp: -1};
-    if (!(event.key in keys)) return;
-    // Inside the contact form the keyboard scrolls natively, line by line.
-    if (freeScroll(keys[event.key])) { freeActive = true; return; }
-    event.preventDefault();
-    page(keys[event.key]);
-  });
-  // Let any inner scroller (clipped panel, textarea, menu) scroll first in that direction.
-  function innerCanScroll(target, delta) {
-    for (let el = target; el && el !== document.body && el !== root; el = el.parentElement) {
-      const overflow = getComputedStyle(el).overflowY;
-      if ((overflow === 'auto' || overflow === 'scroll') && el.scrollHeight > el.clientHeight + 1) {
-        if (delta > 0 ? el.scrollTop + el.clientHeight < el.scrollHeight - 1 : el.scrollTop > 0) return true;
-      }
-    }
-    return false;
-  }
-
-  // Touch: one swipe moves exactly one section, however fast the swipe. Native
-  // momentum would otherwise carry visitors past several sections at once.
-  let touch = null;
-  addEventListener('touchstart', event => {
-    if (event.touches.length !== 1 || event.target.closest?.('dialog, .menu:not([hidden]), input, textarea, select')) { touch = null; return; }
-    touch = {x: event.touches[0].clientX, y: event.touches[0].clientY, t: performance.now(), inner: null, decided: false, paging: false};
-  }, {passive: true});
-  addEventListener('touchmove', event => {
-    if (!touch || event.touches.length !== 1) { touch = null; return; }
-    const dx = event.touches[0].clientX - touch.x, dy = event.touches[0].clientY - touch.y;
-    if (!touch.decided) {
-      if (Math.abs(dx) < 6 && Math.abs(dy) < 6) return;
-      touch.decided = true;
-      // Horizontal gestures and inner scrollers keep their native behaviour.
-      touch.paging = Math.abs(dy) > Math.abs(dx) && !innerCanScroll(event.target, -dy) && !freeScroll(-Math.sign(dy));
-      if (!touch.paging && Math.abs(dy) > Math.abs(dx)) freeActive = true;
-    }
-    if (touch.paging && event.cancelable) event.preventDefault();
-  }, {passive: false});
-  addEventListener('touchend', event => {
-    const start = touch; touch = null;
-    if (!start?.paging) return;
-    const end = event.changedTouches[0];
-    const dy = start.y - end.clientY, dt = performance.now() - start.t;
-    if (Math.abs(dy) > 40 || (Math.abs(dy) > 12 && Math.abs(dy) / dt > .35)) page(Math.sign(dy));
-  }, {passive: true});
-  addEventListener('touchcancel', () => { touch = null; }, {passive: true});
-
-  let wheelLock = false, wheelQuiet = 0, wheelSum = 0;
-  addEventListener('wheel', event => {
-    if (event.ctrlKey || event.defaultPrevented || Math.abs(event.deltaX) > Math.abs(event.deltaY)) return;
-    if (event.target.closest?.('dialog')) return;
-    if (innerCanScroll(event.target, event.deltaY)) return;
-    if (!wheelLock && freeScroll(Math.sign(event.deltaY))) { freeActive = true; return; }
-    event.preventDefault();
-    clearTimeout(wheelQuiet);
-    wheelQuiet = setTimeout(() => { wheelSum = 0; wheelLock = false; }, 220);
-    if (wheelLock) return;
-    wheelSum += event.deltaMode === 1 ? event.deltaY * 16 : event.deltaY;
-    if (Math.abs(wheelSum) < 24) return;
-    const dir = Math.sign(wheelSum);
-    wheelSum = 0; wheelLock = true;
-    page(dir);
-  }, {passive: false});
-
   scrollCue?.addEventListener('click', () => {
     const y = scrollY, next = snapTargets().find(t => t > y + 4);
-    if (next !== undefined) scrollTo({top: next, behavior: reduced.matches ? 'instant' : 'smooth'});
+    if (next !== undefined) scrollTo({top: next, behavior: behavior()});
   });
 
   // Anchors name the visible content; in the scroll story they lead to its step.
@@ -351,13 +325,15 @@
         const canvas = mapDialog.querySelector('.map-zoom-canvas');
         canvas.replaceChildren(...[...source.children].filter(el => el.matches('svg,img')).map(el => el.cloneNode(true)));
         canvas.querySelectorAll('[id]').forEach(el => el.removeAttribute('id'));
+        // The enlarged map has another size, so its car is placed by percentages again.
+        const copy = canvas.querySelector('.cabrio');
+        if (copy && carTrack) copy.style.cssText = `left:${carState.x}%;top:${carState.y}%;transform:translate(-50%,-55%) rotate(${carState.angle}deg)`;
         if (typeof mapDialog.showModal === 'function') mapDialog.showModal();
       });
       mapClose?.addEventListener('click', () => mapDialog.close());
       mapDialog.addEventListener('click', event => { if (event.target === mapDialog) mapDialog.close(); });
     }
   } catch (error) { console.warn('Kartenansicht:', error); }
-
   try {
     const routeLink = document.querySelector('#route-planen');
     const routeDialog = document.querySelector('.route-dialog');
@@ -379,6 +355,7 @@
     }
   } catch (error) { console.warn('Routenplanung:', error); }
 
+  // ---- Start ----
   measure();
   if (isReload) scrollTo(0, 0);
   else if (location.hash) {
@@ -387,9 +364,12 @@
   }
   addEventListener('hashchange', () => { const index = anchorStep(location.hash.slice(1)); if (index >= 0) scrollToStep(index); });
   addEventListener('scroll', queue, {passive: true});
-  addEventListener('resize', () => { measure(); queue(); });
-  addEventListener('load', () => { measure(); queue(); if (isReload) scrollTo(0, 0); });
-  new ResizeObserver(() => { measure(); queue(); }).observe(document.body);
+  let measuring = 0;
+  const remeasure = () => { if (measuring) return; measuring = requestAnimationFrame(() => { measuring = 0; measure(); queue(); }); };
+  addEventListener('resize', remeasure);
+  addEventListener('load', () => { remeasure(); if (isReload) scrollTo(0, 0); });
+  new ResizeObserver(remeasure).observe(document.body);
+  document.fonts?.ready.then(remeasure);
   reduced.addEventListener?.('change', queue);
   // Load the cabinet frames once the page is idle, even before scrolling.
   (window.requestIdleCallback || (fn => setTimeout(fn, 2500)))(() => sequence.load(), {timeout: 4000});

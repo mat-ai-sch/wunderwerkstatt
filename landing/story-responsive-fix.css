@@ -1,0 +1,39 @@
+/* ==========================================================================
+   Responsive-Lücken schließen (nach story.css einbinden)
+   ========================================================================== */
+
+/* A) Breite, niedrige Fenster (Querformat, Höhe <= 500 px, Breite > 1180 px):
+      Schrank und Besucherin teilen sich dasselbe quadratische Koordinatensystem wie sonst auch. */
+@media (orientation:landscape) and (min-width:1181px) and (max-height:500px){
+  .story-page .cabinet-visual{width:min(100%,55svh,280px);height:auto;max-height:none;aspect-ratio:1;justify-self:center}
+  .story-page .cabinet-visual .visitor-puppet{width:35%;left:calc(17.5% + (var(--arrival, 0) - 1) * 12%);bottom:calc(1% + var(--arrival, 0) * 3%)}
+}
+
+/* B) Querformat bis 900 px Breite und mehr als 500 px Höhe (zwischen Handy-Querformat und Desktop):
+      zweispaltig wie im Handy-Querformat, Schrank quadratisch. */
+@media (orientation:landscape) and (max-width:900px) and (min-height:501px){
+  .story-page .stage-panel{padding-top:12px;padding-bottom:54px}
+  .story-page .route-panel,.story-page .cabinet-panel{grid-template-columns:minmax(0,.92fr) minmax(0,1.08fr);align-content:center;align-items:center;gap:clamp(12px,3vw,26px);padding:8px clamp(20px,4vw,36px) 40px}
+  .story-page .route-panel .stage-kicker,.story-page .cabinet-panel .stage-kicker{font-size:11px;margin-bottom:5px}
+  .story-page .route-panel h2,.story-page .cabinet-panel h2{font-size:clamp(22px,3.4vw,30px);line-height:1.05;margin-bottom:8px}
+  .story-page .route-panel .route-copy p:not(.stage-kicker),.story-page .cabinet-panel .cabinet-copy p:not(.stage-kicker){font-size:14px;line-height:1.35;margin:0 0 6px}
+  .story-page .route-panel .map-note{font-size:11px;line-height:1.2;margin-top:4px}
+  .story-page .route-panel .route-map{width:min(100%,calc(48svh * 2.12));max-height:none}
+  .story-page .walk-graphic{width:min(100%,calc(46svh * 760 / 460))}
+  .story-page .route-panel .walk-scene svg{width:100%;max-height:none}
+  .story-page .cabinet-visual{width:min(100%,56svh,360px);height:auto;max-height:none;aspect-ratio:1;justify-self:center}
+  .story-page .cabinet-visual .visitor-puppet{width:35%;left:calc(17.5% + (var(--arrival, 0) - 1) * 12%);bottom:calc(1% + var(--arrival, 0) * 3%)}
+}
+
+/* C) Querformat, Höhe bis 640 px, Breite ab 901 px: Öffnungszeiten als kompakte Übersicht in zwei Spalten
+      (dieselbe Anordnung wie im Handy-Querformat), statt unten abgeschnitten zu werden. */
+@media (orientation:landscape) and (min-width:901px) and (max-height:640px){
+  .story-page .stage.is-visit .stage-panel[data-panel="2"]{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);grid-template-areas:"kicker monday" "title monday" "address sunday" "address route";column-gap:clamp(24px,6vw,70px);row-gap:4px;align-content:center;width:100%;max-width:760px;padding:8px 26px 42px;overflow:visible}
+  .story-page .stage.is-visit .stage-kicker{grid-area:kicker;margin:0 0 4px;font-size:12px}
+  .story-page .stage.is-visit h2{grid-area:title;font-size:clamp(26px,5.2svh,38px);line-height:1.04;margin:0 0 6px}
+  .story-page .stage.is-visit .stage-text>p:not(.stage-kicker){font-size:clamp(14px,2.7svh,17px);line-height:1.35;margin:0}
+  .story-page .stage.is-visit .stage-text>p:nth-of-type(2){grid-area:address}
+  .story-page .stage.is-visit .stage-text>p:nth-of-type(3){grid-area:monday;align-self:end}
+  .story-page .stage.is-visit .stage-text>p:nth-of-type(4){grid-area:sunday;align-self:center}
+  .story-page .stage.is-visit .route-action{grid-area:route;justify-self:start;align-self:start;min-height:40px}
+}
