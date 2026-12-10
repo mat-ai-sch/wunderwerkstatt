@@ -45,9 +45,11 @@
     el.style.top = `${pos.y / h * 100}%`;
   }
 
+  // The drive and the walk glide a little behind the scroll, so each swipe reads as calm motion.
+  const lag = {3: 320, 4: 220, 5: 110};
   function follow(key, target, dt) {
     if (reduced.matches || eased[key] === null) { eased[key] = target; return target; }
-    eased[key] += (target - eased[key]) * (1 - Math.exp(-dt / 110));
+    eased[key] += (target - eased[key]) * (1 - Math.exp(-dt / lag[key]));
     if (Math.abs(target - eased[key]) < 0.0005) eased[key] = target;
     else queue();
     return eased[key];
@@ -114,7 +116,11 @@
     lastTime = now;
     const center = scrollY + innerHeight * .56;
     const best = activeStep(center);
-    const progress = clamp((center - tops[best]) / heights[best]);
+    // Drive and walk start exactly at the section's resting position and are finished
+    // (car parked, visitor at the door) before the last stop inside the section.
+    const progress = sceneSteps.includes(best)
+      ? clamp((scrollY - stepTarget(best)) / sceneSpan(best))
+      : clamp((center - tops[best]) / heights[best]);
 
     if (best !== current) {
       current = best;
@@ -178,6 +184,8 @@
 
   const marginOf = el => parseFloat(getComputedStyle(el).scrollMarginTop) || 0;
   function stepTarget(index) { return Math.max(0, Math.round(tops[index] - marginOf(steps[index]))); }
+  const sceneSteps = [3, 4];
+  function sceneSpan(index) { return Math.max(1, heights[index] - innerHeight * .6); }
   function scrollToStep(index, behavior) {
     if (!steps[index]) return;
     scrollTo({top: stepTarget(index), behavior: behavior || (reduced.matches ? 'instant' : 'smooth')});
@@ -194,12 +202,56 @@
       // Sections taller than the screen (cabinet scene, contact form) get stops inside.
       for (let y = top + view * .7; y < top + height - view * .5; y += view * .7) list.push(y);
     };
-    steps.forEach((step, i) => add(stepTarget(i), heights[i]));
-    const contact = document.querySelector('#kontakt');
-    if (contact) add(Math.round(contact.getBoundingClientRect().top + scrollY - marginOf(contact)), contact.offsetHeight);
+    steps.forEach((step, i) => {
+      if (!sceneSteps.includes(i)) { add(stepTarget(i), heights[i]); return; }
+      // Evenly spaced stops; the last one shows the finished drive or walk.
+      const span = sceneSpan(i), n = Math.max(1, Math.round(span / (view * .65)));
+      for (let k = 0; k <= n; k++) list.push(stepTarget(i) + span * k / n);
+    });
+    const zone = contactZone();
+    if (zone) list.push(zone.intro, zone.form, zone.end);
     list.push(max);
     return [...new Set(list.map(v => Math.round(Math.min(max, Math.max(0, v)))))].sort((a, b) => a - b);
   }
+  // Contact: the intro is one section, the form the next. Inside the form the page
+  // scrolls freely, so the form is read as one piece instead of being cut into pages.
+  function contactZone() {
+    const contact = document.querySelector('#kontakt');
+    const form = document.querySelector('#kontakt .contact-dialog, #contact-form-mount');
+    if (!contact) return null;
+    const header = marginOf(contact);
+    const intro = Math.round(contact.getBoundingClientRect().top + scrollY - header);
+    let start = intro, end = intro;
+    if (form && form.offsetHeight) {
+      const r = form.getBoundingClientRect();
+      const top = r.top + scrollY - header - 16, bottom = r.bottom + scrollY + 24 - innerHeight;
+      start = Math.max(intro, Math.round(top));
+      end = Math.max(start, Math.round(bottom));
+      // Intro and form side by side and fully visible: one section.
+      if (start - intro < 40 && end - intro < 40) start = end = intro;
+    }
+    return {intro, form: start, end};
+  }
+  function freeScroll(dir) {
+    const zone = contactZone();
+    if (!zone || zone.end - zone.form < 8) return false;
+    const y = scrollY;
+    return dir > 0 ? y >= zone.form - 2 && y < zone.end - 2 : y > zone.form + 2 && y <= zone.end + 2;
+  }
+  // After a free (native) scroll inside the form settles outside it, ease to the nearest stop.
+  let freeActive = false, settleTimer = 0;
+  addEventListener('scroll', () => {
+    if (!freeActive) return;
+    clearTimeout(settleTimer);
+    settleTimer = setTimeout(() => {
+      freeActive = false;
+      const zone = contactZone(), y = scrollY;
+      if (!zone || (y >= zone.form - 2 && y <= zone.end + 2)) return;
+      const targets = snapTargets();
+      const near = targets.reduce((a, b) => Math.abs(b - y) < Math.abs(a - y) ? b : a, targets[0]);
+      if (Math.abs(near - y) > 2) scrollTo({top: near, behavior: reduced.matches ? 'instant' : 'smooth'});
+    }, 160);
+  }, {passive: true});
   function page(dir) {
     const targets = snapTargets(), y = scrollY;
     const next = dir > 0 ? targets.find(t => t > y + 4) : [...targets].reverse().find(t => t < y - 4);
@@ -238,7 +290,8 @@
       if (Math.abs(dx) < 6 && Math.abs(dy) < 6) return;
       touch.decided = true;
       // Horizontal gestures and inner scrollers keep their native behaviour.
-      touch.paging = Math.abs(dy) > Math.abs(dx) && !innerCanScroll(event.target, -dy);
+      touch.paging = Math.abs(dy) > Math.abs(dx) && !innerCanScroll(event.target, -dy) && !freeScroll(-Math.sign(dy));
+      if (!touch.paging && Math.abs(dy) > Math.abs(dx)) freeActive = true;
     }
     if (touch.paging && event.cancelable) event.preventDefault();
   }, {passive: false});
@@ -256,6 +309,7 @@
     if (event.ctrlKey || event.defaultPrevented || Math.abs(event.deltaX) > Math.abs(event.deltaY)) return;
     if (event.target.closest?.('dialog')) return;
     if (innerCanScroll(event.target, event.deltaY)) return;
+    if (!wheelLock && freeScroll(Math.sign(event.deltaY))) { freeActive = true; return; }
     event.preventDefault();
     clearTimeout(wheelQuiet);
     wheelQuiet = setTimeout(() => { wheelSum = 0; wheelLock = false; }, 220);
