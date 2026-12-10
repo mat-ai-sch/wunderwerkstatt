@@ -536,3 +536,13 @@
  .story-page .navigation a[aria-label="Startseite"] svg{transform:translateX(4px)}
  .story-page .brand img{width:clamp(105px,39vw,165px);max-width:100%}
 }
+
+/* Separate directions on all screens. */
+.story-page .route-directions span{display:block}
+.story-page .route-directions span+span{margin-top:5px}
+/* The desktop visitor reaches the front of the cabinet; mobile has its own layout. */
+@media (min-width:901px) and (min-height:501px){
+ .story-page .cabinet-visual .visitor-puppet{left:calc(20% + var(--arrival, 0) * 12%)}
+}
+/* Match the supplied Etsy lockup: suffix seated on the wordmark baseline. */
+.etsy-shop-suffix{font-size:16px;line-height:1;transform:translateY(3px)}
