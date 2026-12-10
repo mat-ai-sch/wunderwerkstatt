@@ -392,5 +392,10 @@ requestAnimationFrame(() => requestAnimationFrame(async () => {
 // may continue to use all original product controls inside this frame.
 window.addEventListener('message', event => {
   if (event.origin !== location.origin || event.source !== parent || event.data?.type !== 'ww-open-cabinet') return;
-  if (scrollDriver && Number.isFinite(event.data.position)) goTo(Math.max(2.4,Math.min(3.55,event.data.position)),true);
+  if (Number.isFinite(event.data.position)) {
+    // The parent owns scrolling. Drive the embedded scene directly instead of
+    // scrolling a second document on every animation frame (notably on iOS).
+    position = Math.max(2.4, Math.min(3.55, event.data.position));
+    scheduleFrame();
+  }
 });

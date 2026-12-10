@@ -9,7 +9,7 @@
   const walker = document.querySelector('#walker');
   const closed = document.querySelector('.cabinet-closed');
   let current = -1, pending = false, cabinetProgress = null, cabinetTime = 0;
-  let cabinetOpening = 0, lastCabinetY = null, closing = null;
+  let cabinetOpening = 0;
   const clamp = value => Math.max(0,Math.min(1,value));
   const smooth = value => { const t=clamp(value); return t*t*(3-2*t); };
   function place(el,path,progress) {
@@ -22,32 +22,10 @@
     const center = innerHeight * .56;
     let best = 0, distance = Infinity;
     steps.forEach((s,i) => {const r=s.getBoundingClientRect();const d=r.top<=center&&r.bottom>center?0:Math.min(Math.abs(r.top-center),Math.abs(r.bottom-center));if(d<distance){distance=d;best=i;}});
-    // If a fast forward scroll leaves an open cabinet, briefly keep the
-    // scene on screen while the doors close. Preserve the requested destination.
-    if (!closing && current===5 && best>5 && cabinetOpening>0.001 && !reduced.matches && lastCabinetY!==null) {
-      closing={anchor:lastCabinetY, target:window.scrollY, start:performance.now(), opening:cabinetOpening};
-    }
-    if (closing) {
-      if (window.scrollY < closing.anchor - 8) {
-        // A deliberate reverse scroll takes control back immediately.
-        closing=null;
-      } else {
-        if (window.scrollY > closing.anchor + 1) closing.target=Math.max(closing.target,window.scrollY);
-        if (Math.abs(window.scrollY-closing.anchor)>1) window.scrollTo({top:closing.anchor,behavior:'instant'});
-        const elapsed=performance.now()-closing.start;
-        if (elapsed < 850) {
-          best=5;
-          queue();
-        } else {
-          const destination=closing.target;
-          closing=null;
-          cabinetOpening=0;
-          document.dispatchEvent(new CustomEvent('cabinet-progress',{detail:{opening:0,local:1,reduced:false}}));
-          window.scrollTo({top:destination,behavior:'instant'});
-          queue();
-          return;
-        }
-      }
+    // Never fight native touch, momentum scrolling or keyboard navigation.
+    // Reset the embedded doors when leaving, without changing scroll position.
+    if (current===5 && best!==5 && cabinetOpening>0) {
+      document.dispatchEvent(new CustomEvent('cabinet-progress',{detail:{opening:0,local:1,reduced:reduced.matches}}));
     }
     const r=steps[best].getBoundingClientRect();
     const progress=Math.max(0,Math.min(1,(center-r.top)/r.height));
@@ -72,7 +50,7 @@
         art.style.setProperty('--lean',gait*.8);
       }
     }
-    if(best!==5){ cabinetProgress=null; cabinetTime=0; cabinetOpening=0; lastCabinetY=null; }
+    if(best!==5){ cabinetProgress=null; cabinetTime=0; cabinetOpening=0; }
     if(best===5){
       // The visitor arrives before either door starts to open. Reversing the
       // scroll reverses the complete sequence without queuing animations.
@@ -86,10 +64,8 @@
       }
       const local=cabinetProgress;
       const arrival=reduced.matches?1:smooth(local/.24);
-      const opening=closing ? closing.opening*(1-smooth((now-closing.start)/650)) :
-        reduced.matches ? (local < .82 ? 1 : 0) : smooth((local-.24)/.20)*(1-smooth((local-.76)/.20));
+      const opening=reduced.matches ? (local < .82 ? 1 : 0) : smooth((local-.24)/.20)*(1-smooth((local-.76)/.20));
       cabinetOpening=opening;
-      if (!closing) lastCabinetY=window.scrollY;
       const visitor=document.querySelector('.arriving-visitor');
       visitor.style.setProperty('--arrival',arrival);
       const gait=reduced.matches?0:Math.sin(arrival*Math.PI*10)*Math.sin(arrival*Math.PI);

@@ -465,3 +465,17 @@
  .story-page .stage.is-mobile-text [data-panel="6"]>p:nth-of-type(2){grid-area:main;margin:0;align-self:end}
  .story-page .stage.is-mobile-text [data-panel="6"]>p.small-copy{grid-area:note;margin:0;align-self:start}
 }
+
+/* Equal optical whitespace around the header icons while retaining touch targets. */
+@media (max-width:560px){
+ .story-page .navigation a,.story-page .menu-toggle{width:44px;min-width:44px;height:44px}
+ .story-page .navigation .etsy{width:66px;min-width:66px}
+ .story-page .navigation .etsy img{width:46px}
+ .story-page .navigation svg.basil-icon{width:24px;height:24px}
+}
+@media(max-width:350px){.story-page .navigation a,.story-page .menu-toggle{width:40px;min-width:40px}.story-page .navigation .etsy{width:60px;min-width:60px}.story-page .navigation .etsy img{width:44px}}
+/* On touch devices illustrated panels should not create competing scroll areas. */
+@media (hover:none) and (pointer:coarse) and (min-height:700px){
+ .story-page .route-panel,.story-page .cabinet-panel{overflow:visible}
+}
+@media (max-width:900px) and (orientation:portrait){.story-page .stage:not(.is-intro) .stage-photo{filter:none}}
