@@ -667,3 +667,9 @@ html:not(.story-js) .cabinet-visual .visitor-puppet{--arrival:1}
 .app-hint-close:hover{background:#f2efe8}
 .app-hint-share{display:inline-block;width:13px;height:16px;vertical-align:-2px;background:no-repeat center/contain url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 13 16' fill='none' stroke='%23526b4c' stroke-width='1.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6.5 1v9M3.5 4l3-3 3 3M4 6.5H1.5v8.5h10V6.5H9'/%3E%3C/svg%3E")}
 @media(prefers-reduced-motion:reduce){.app-hint{transition:none}}
+
+/* Besucherin: in allen Formaten mittig und bodengleich vor dem Schrank.
+   Die Schrankbilder sind quadratisch; Türmitte 38,9 %, Schrankfüße 91,9 % der Höhe.
+   Füße der Figur 2,5 % davor (näher am Betrachter). */
+html .story-page .cabinet-visual .visitor-puppet{width:35%;height:auto;aspect-ratio:543/724;left:calc(21.5% + (var(--arrival, 0) - 1) * 14%);bottom:calc(4.4% - (1 - var(--arrival, 0)) * 3%);transform-origin:50% 100%;transform:scale(calc(1.12 - var(--arrival, 0) * .12))}
+html .story-page .cabinet-visual:after{display:none}
