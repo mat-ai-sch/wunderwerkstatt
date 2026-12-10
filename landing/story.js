@@ -213,17 +213,49 @@
     event.preventDefault();
     page(keys[event.key]);
   });
+  // Let any inner scroller (clipped panel, textarea, menu) scroll first in that direction.
+  function innerCanScroll(target, delta) {
+    for (let el = target; el && el !== document.body && el !== root; el = el.parentElement) {
+      const overflow = getComputedStyle(el).overflowY;
+      if ((overflow === 'auto' || overflow === 'scroll') && el.scrollHeight > el.clientHeight + 1) {
+        if (delta > 0 ? el.scrollTop + el.clientHeight < el.scrollHeight - 1 : el.scrollTop > 0) return true;
+      }
+    }
+    return false;
+  }
+
+  // Touch: one swipe moves exactly one section, however fast the swipe. Native
+  // momentum would otherwise carry visitors past several sections at once.
+  let touch = null;
+  addEventListener('touchstart', event => {
+    if (event.touches.length !== 1 || event.target.closest?.('dialog, .menu:not([hidden]), input, textarea, select')) { touch = null; return; }
+    touch = {x: event.touches[0].clientX, y: event.touches[0].clientY, t: performance.now(), inner: null, decided: false, paging: false};
+  }, {passive: true});
+  addEventListener('touchmove', event => {
+    if (!touch || event.touches.length !== 1) { touch = null; return; }
+    const dx = event.touches[0].clientX - touch.x, dy = event.touches[0].clientY - touch.y;
+    if (!touch.decided) {
+      if (Math.abs(dx) < 6 && Math.abs(dy) < 6) return;
+      touch.decided = true;
+      // Horizontal gestures and inner scrollers keep their native behaviour.
+      touch.paging = Math.abs(dy) > Math.abs(dx) && !innerCanScroll(event.target, -dy);
+    }
+    if (touch.paging && event.cancelable) event.preventDefault();
+  }, {passive: false});
+  addEventListener('touchend', event => {
+    const start = touch; touch = null;
+    if (!start?.paging) return;
+    const end = event.changedTouches[0];
+    const dy = start.y - end.clientY, dt = performance.now() - start.t;
+    if (Math.abs(dy) > 40 || (Math.abs(dy) > 12 && Math.abs(dy) / dt > .35)) page(Math.sign(dy));
+  }, {passive: true});
+  addEventListener('touchcancel', () => { touch = null; }, {passive: true});
+
   let wheelLock = false, wheelQuiet = 0, wheelSum = 0;
   addEventListener('wheel', event => {
     if (event.ctrlKey || event.defaultPrevented || Math.abs(event.deltaX) > Math.abs(event.deltaY)) return;
     if (event.target.closest?.('dialog')) return;
-    // Let any inner scroller (clipped panel, textarea, menu) scroll first in that direction.
-    for (let el = event.target; el && el !== document.body && el !== root; el = el.parentElement) {
-      const overflow = getComputedStyle(el).overflowY;
-      if ((overflow === 'auto' || overflow === 'scroll') && el.scrollHeight > el.clientHeight + 1) {
-        if (event.deltaY > 0 ? el.scrollTop + el.clientHeight < el.scrollHeight - 1 : el.scrollTop > 0) return;
-      }
-    }
+    if (innerCanScroll(event.target, event.deltaY)) return;
     event.preventDefault();
     clearTimeout(wheelQuiet);
     wheelQuiet = setTimeout(() => { wheelSum = 0; wheelLock = false; }, 220);
