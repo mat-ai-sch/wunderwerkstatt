@@ -527,3 +527,12 @@
  .story-page .stage.is-visit .stage-text>p:nth-of-type(4){margin-top:clamp(16px,2.4svh,22px)}
 }
 .story-page .walk-graphic .walker-puppet{left:14.474%;top:81.957%}
+
+/* Mobile: asymmetrical hero framing and optically balanced navigation. */
+@media (max-width:900px) and (orientation:portrait){
+ .story-page .stage.is-intro .stage-photo{background-position:43% top}
+}
+@media (max-width:560px){
+ .story-page .navigation a[aria-label="Startseite"] svg{transform:translateX(4px)}
+ .story-page .brand img{width:clamp(105px,39vw,165px);max-width:100%}
+}
