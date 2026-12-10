@@ -563,3 +563,10 @@
 @media (min-width:901px) and (min-height:501px){
  .story-page .cabinet-visual:after{content:"";position:absolute;left:20%;bottom:-1%;width:48%;height:4%;z-index:2;pointer-events:none;background:radial-gradient(ellipse,rgba(65,61,51,.18),rgba(65,61,51,0) 72%)}
 }
+
+/* Use the same square coordinate system for the 3D scene and visitor on desktop. */
+@media (min-width:901px) and (min-height:501px){
+ .story-page .cabinet-visual{width:min(100%,60svh,520px);height:auto;aspect-ratio:1;justify-self:center}
+ .story-page .cabinet-visual .visitor-puppet{width:35%;left:calc(17.5% + (var(--arrival, 0) - 1) * 12%);bottom:8%}
+ .story-page .cabinet-visual:after{display:none}
+}
