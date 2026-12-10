@@ -6,7 +6,7 @@
   const labels = ['','Herzlich willkommen','Öffnungszeiten & Standort','Anfahrt nach Süchteln','Vom Parkplatz zu Fuß','Am Schranklädchen','Bezahlen vor Ort','Auch online entdecken'];
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const car = document.querySelector('#route-car');
-  const walker = document.querySelector('#walker');
+  const walker = document.querySelector('.walker-puppet');
   const closed = document.querySelector('.cabinet-closed');
   let current = -1, pending = false, cabinetProgress = null, cabinetTime = 0;
   let cabinetOpening = 0;
@@ -15,7 +15,8 @@
   function place(el,path,progress) {
     if (!el || !path) return;
     const pos=path.getPointAtLength(path.getTotalLength()*clamp(progress));
-    el.setAttribute('transform', `translate(${pos.x} ${pos.y})`);
+    el.style.left = `${pos.x / 760 * 100}%`;
+    el.style.top = `${pos.y / 460 * 100}%`;
   }
   function update() {
     pending = false;
