@@ -308,6 +308,8 @@
     list.push(max);
     return [...new Set(list.map(v => Math.round(Math.min(max, Math.max(0, v)))))].sort((a, b) => a - b);
   }
+  // Shared with motion.js, which glides to the nearest stop after a gesture ends.
+  window.wwStops = () => ({targets: snapTargets(), zone: contactZone()});
   scrollCue?.addEventListener('click', () => {
     const y = scrollY, next = snapTargets().find(t => t > y + 4);
     if (next !== undefined) glideTo(next);

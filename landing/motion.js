@@ -42,23 +42,45 @@
     }
   }
 
-  // ---- GSAP: calm, staggered entrance of each story panel ----
-  if (gsap) {
-    root.classList.add('ww-gsap');
-    // Only the text appears in steps. Illustrations (map, walk, cabinet with the
-    // figure) are never faded or moved, so the scenes stay complete while scrolling.
-    const visual = '.map-wrap, .route-map, .walk-scene, .walk-graphic, .cabinet-visual, picture, img, canvas, svg';
-    const parts = panel => {
-      const copy = panel.querySelector('.route-copy, .cabinet-copy');
-      return [...(copy || panel).children].filter(el => !el.matches(visual) && !el.querySelector('.visitor-puppet, canvas'));
-    };
-    document.addEventListener('ww:panel', event => {
-      const panel = event.detail?.panel;
-      if (!panel) return;
-      const items = parts(panel);
-      if (!items.length) return;
-      gsap.killTweensOf(items);
-      gsap.fromTo(items, {autoAlpha: 0, y: 14}, {autoAlpha: 1, y: 0, duration: 0.6, ease: 'power3.out', stagger: 0.05, overwrite: true, clearProps: 'opacity,visibility,transform'});
-    });
+  // ---- Gentle snapping: once a gesture has ended and the page rests, glide to the
+  // nearest section stop. Input is never blocked or redirected; the listeners are
+  // passive and only tell whether a finger is still on the screen.
+  let touching = false, gliding = false, idleTimer = 0, rest = scrollY;
+  addEventListener('touchstart', () => {
+    touching = true; clearTimeout(idleTimer);
+    // A new touch takes over at once: cancel a glide that is still running.
+    if (gliding) { gliding = false; rest = scrollY; if (lenis) lenis.scrollTo(scrollY, {immediate: true, force: true}); }
+  }, {passive: true});
+  const lift = () => { touching = false; schedule(); };
+  addEventListener('touchend', lift, {passive: true});
+  addEventListener('touchcancel', lift, {passive: true});
+  function settle() {
+    if (touching || gliding || !window.wwStops || document.querySelector('dialog[open]') || document.querySelector('#menu:not([hidden])')) return;
+    if (lenis && lenis.isScrolling) { schedule(); return; }
+    const {targets, zone} = window.wwStops();
+    const y = scrollY, moved = y - rest;
+    rest = y;
+    // The contact form scrolls freely; beyond it (footer) nothing snaps either.
+    if (zone && y > zone.form - 2) return;
+    if (!targets.length || targets.some(t => Math.abs(t - y) < 3)) return;
+    // A clear swipe carries on to the next stop in its direction, so short swipes
+    // never bounce back; a tiny nudge returns to the nearest stop.
+    let best;
+    if (Math.abs(moved) >= 40) {
+      best = moved > 0 ? targets.find(t => t > y) : [...targets].reverse().find(t => t < y);
+    } else {
+      best = targets.reduce((m, t) => Math.abs(t - y) < Math.abs(m - y) ? t : m, targets[0]);
+    }
+    if (best === undefined || Math.abs(best - y) > innerHeight * 1.1) return;
+    gliding = true;
+    const dist = Math.abs(best - y);
+    const done = () => { gliding = false; rest = scrollY; };
+    if (lenis) lenis.scrollTo(best, {duration: .4 + .35 * Math.min(1, dist / innerHeight), easing: t => 1 - Math.pow(1 - t, 3), onComplete: done, force: true});
+    else { scrollTo({top: best, behavior: 'smooth'}); setTimeout(done, 650); }
   }
+  function schedule() { clearTimeout(idleTimer); idleTimer = setTimeout(settle, 160); }
+  addEventListener('scroll', () => { if (!gliding) schedule(); }, {passive: true});
+
+  // Panel texts appear at once (no fade): while scrolling quickly a fade-in
+  // left the text pale and read as stutter.
 })();
