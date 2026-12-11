@@ -383,6 +383,10 @@
   document.fonts?.ready.then(remeasure);
   reduced.addEventListener?.('change', queue);
   // Load the cabinet frames once the page is idle, even before scrolling.
-  (window.requestIdleCallback || (fn => setTimeout(fn, 2500)))(() => sequence.load(), {timeout: 4000});
+  const idle = window.requestIdleCallback || (fn => setTimeout(fn, 2500));
+  idle(() => sequence.load(), {timeout: 4000});
+  // Sample the drive and walk paths ahead of time, so entering those scenes never stalls a frame.
+  idle(() => { if (car && carPath && !carTrack) carTrack = buildTrack(carPath, CAR_SAMPLES, CAR_TURN_WINDOW); }, {timeout: 3000});
+  idle(() => { if (walker && walkPath && !walkTrack) walkTrack = buildTrack(walkPath, WALK_SAMPLES, 1); }, {timeout: 3500});
   update();
 })();
